@@ -10,7 +10,7 @@ cat > "$T/index.html" <<'H'
 <script>fetch("/hold"+location.search)</script>
 <div id="stage"><canvas id="flight"></canvas></div><script src="scene.js"></script>
 H
-mkdir "$T/js" && cp js/sky*.js js/materials*.js js/nature*.js "$T/js/"
+mkdir "$T/js" && cp js/sky*.js js/materials*.js js/nature*.js js/room*.js "$T/js/"
 # Шрифты кладём рядом: безоконный Chrome не дожидается их из интернета
 curl -s -m 15 -A "Mozilla/5.0 (Macintosh) Chrome/130.0" "https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geologica:wght@700;900&display=swap" > "$T/fonts.css"
 grep -o 'https://[^)]*' "$T/fonts.css" | sort -u > "$T/urls"
