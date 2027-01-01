@@ -11,6 +11,8 @@ const canvas = document.getElementById('flight');
 const stage = document.getElementById('stage');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Сообщает экрану загрузки, что первый кадр готов
+function ready() { window.sceneReady = true; dispatchEvent(new Event('scene-ready')); }
 function goFlat() { document.documentElement.classList.add('flat'); }
 
 let renderer;
@@ -19,6 +21,7 @@ try {
 } catch (e) {
   canvas.remove();
   goFlat();
+  ready();
 }
 if (renderer) {
   if (calm) goFlat();
@@ -505,6 +508,18 @@ function start() {
   place(calm ? 0 : cur, 0, 0);
   renderer.render(scene, camera);
   renderer.shadowMap.autoUpdate = false;
+  ready();
+
+  // Только для сборки кадров (npm run shots): ?cam=x,y,z,x,y,z
+  if (SHOT) {
+    const v = new URLSearchParams(location.search).get('cam').split(',').map(Number);
+    paper.visible = false;
+    camera.fov = 52; camera.updateProjectionMatrix();
+    doors.forEach(({ p: d, s }) => { d.rotation.y = -s * 1.5; });
+    camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]);
+    renderer.render(scene, camera);
+    return;
+  }
 
   if (calm) {
     addEventListener('resize', () => { resize(); place(0, 0, 0); renderer.render(scene, camera); });
