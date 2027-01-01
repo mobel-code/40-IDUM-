@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/scene.js --bundle --minify --format=iife --outfile=js/scene.bundle.js"
+    "build": "esbuild src/scene.js --bundle --minify --format=iife --outfile=js/scene.bundle.js --define:SHOT=false",
+    "shots": "sh src/shots.sh"
   },
   "dependencies": {
     "three": "^0.188.0"

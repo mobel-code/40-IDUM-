@@ -13,21 +13,30 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#classes" data-uz="Asosiy qismga oʻtish">Перейти к содержанию</a>
+<div id="loader" class="loader" role="status" aria-label="Загрузка">
+  <div class="mark" aria-hidden="true"><span>40</span><span class="fill">40</span></div>
+  <svg class="trail" viewBox="0 0 600 160" aria-hidden="true"><path d="M10 140C150 150 190 20 300 50S430 150 590 20"/></svg>
+  <svg class="jet" viewBox="0 0 48 40" aria-hidden="true"><path d="M2 17 46 2 32 36l-9-13z" fill="#fff"/><path d="M46 2 23 23l-2 12 5-8z" fill="#b9d0f2"/></svg>
+</div>
+<script>document.documentElement.classList.add('loading')</script>
 
-<header class="top">
-  <a class="logo" href="#stage"><b>40</b><span>IDUM</span></a>
-  <nav aria-label="Разделы">
+<a class="skip" href="#about" data-uz="Asosiy qismga oʻtish">Перейти к содержанию</a>
+
+<header class="top glass" id="top">
+  <a class="logo" href="#stage" aria-label="40-IDUM"><b>40</b><span>IDUM</span></a>
+  <nav id="nav" aria-label="Разделы">
+    <i class="lens" aria-hidden="true"></i>
+    <a href="#about" data-uz="Maktab">О школе</a>
     <a href="#classes" data-uz="Sinflar">Классы</a>
-    <a href="#clubs" data-uz="Toʻgaraklar">Кружки</a>
-    <a href="#school" data-uz="Maktab">О школе</a>
-    <a href="#contacts" data-uz="Aloqa">Контакты</a>
+    <a href="#places" data-uz="Suratlar">Фото</a>
+    <a href="#news" data-uz="Yangiliklar">Новости</a>
   </nav>
   <div class="lang" role="group" aria-label="Язык / Til">
     <button type="button" data-lang="ru" aria-pressed="true">Рус</button>
     <button type="button" data-lang="uz" aria-pressed="false">Oʻzb</button>
   </div>
-  <a class="btn small" href="#apply" data-uz="Ariza qoldirish">Записать ребёнка</a>
+  <a class="btn small" href="#contacts" data-uz="Aloqa">Контакты</a>
+  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Меню / Menyu"><i></i><i></i></button>
 </header>
 
 <main>
@@ -35,10 +44,21 @@
   <div class="view">
     <canvas id="flight" aria-hidden="true"></canvas>
 
-    <div class="chapter hero on" data-from="0" data-to=".1">
-      <h1 data-uz="40-maktab">Школа №40</h1>
-      <p data-uz="1-sinfdan 11-sinfgacha. Oddiy sinflar hamda ingliz tili va matematika chuqur oʻrgatiladigan sinflar.">С 1 по 11 класс. Обычные классы и классы с углублённым английским или математикой.</p>
-      <span class="hint" data-uz="Maktabga kirish uchun pastga suring">Листайте вниз, чтобы войти в школу</span>
+    <div class="chapter hero on" data-from="0" data-to=".07">
+      <div class="intro">
+        <h1 data-uz="40-maktab">Школа №40</h1>
+        <p data-uz="Fargʻonadagi ixtisoslashtirilgan davlat umumtaʼlim maktabi. 1-sinfdan 11-sinfgacha, ingliz tili va matematika chuqur oʻrgatiladi.">Специализированная государственная общеобразовательная школа в Фергане. С 1 по 11 класс, с углублённым английским и математикой.</p>
+        <div class="acts">
+          <a class="btn" href="#enter" id="go" data-uz="Maktabga kirish">Войти в школу</a>
+          <a class="btn clear glass" href="#contacts" data-uz="Aloqa">Контакты</a>
+        </div>
+      </div>
+      <dl class="stats glass">
+        <div><dt data-uz="Oʻquvchi">Учеников</dt><dd><span class="s">1 200</span></dd></div>
+        <div><dt data-uz="Oʻqituvchi">Учителей</dt><dd><span class="s">78</span></dd></div>
+        <div><dt data-uz="Sinf turi">Типа классов</dt><dd>3</dd></div>
+        <div><dt data-uz="Toʻgarak">Кружков</dt><dd>6</dd></div>
+      </dl>
     </div>
 
     <div class="chapter sheet" data-from=".15" data-to=".28">
@@ -62,104 +82,77 @@
     </div>
 
     <div class="chapter final" data-from=".94" data-to="1">
-      <h2 data-uz="Farzandingiz shu yerdan parvoz qiladi">Отсюда ваш ребёнок полетит дальше</h2>
-      <a class="btn" href="#apply" data-uz="Ariza qoldirish">Записать ребёнка</a>
+      <h2 data-uz="Maktab bilan tanishishga keling">Приходите познакомиться со школой</h2>
+      <a class="btn" href="#contacts" data-uz="Aloqa">Контакты</a>
     </div>
+  </div>
+</section>
+
+<section id="about" class="block about">
+  <h2 data-uz="Birinchi qoʻngʻiroqdan bitiruvgacha bitta maktab">Одна школа от первого звонка до выпускного</h2>
+  <div class="text">
+    <p data-uz="40-IDUMda bolalar 1-sinfdan 11-sinfgacha oʻqiydi. Oddiy sinfni yoki ingliz tili va matematika chuqur oʻrgatiladigan sinfni tanlash mumkin.">В 40-IDUM дети учатся с 1 по 11 класс. Можно выбрать обычный класс или класс с углублённым английским либо математикой.</p>
+    <p data-uz="Darsdan keyin futbol, basketbol, taekvondo, matematika, ingliz tili va tarix toʻgaraklari ishlaydi.">После занятий работают кружки: футбол, баскетбол, таэквондо, математика, английский и история.</p>
+    <p class="head"><b data-uz="Gulnara Ibragimovna">Гульнара Ибрагимовна</b><span data-uz="40-maktab direktori">Директор школы №40</span></p>
   </div>
 </section>
 
 <section id="classes" class="block classes">
-  <div class="lead">
-    <h2 data-uz="Qaysi sinf farzandingizga mos?">Какой класс подойдёт вашему ребёнку</h2>
-    <p data-uz="Sinf turini tanlang va kundalikdagi hafta qanday oʻzgarishini koʻring.">Выберите тип класса и посмотрите, как меняется неделя в дневнике.</p>
-  </div>
-  <div class="diary">
-    <div class="tabs" role="tablist" aria-label="Тип класса">
-      <button role="tab" id="t-base" aria-controls="diary" data-type="base" data-uz="Oddiy">Обычный</button>
-      <button role="tab" id="t-eng" aria-controls="diary" data-type="eng" data-uz="Ingliz tili">Английский</button>
-      <button role="tab" id="t-math" aria-controls="diary" data-type="math" data-uz="Matematika">Математика</button>
-    </div>
-    <div id="diary" class="pages" role="tabpanel" tabindex="0">
-      <p class="about" id="about"></p>
-      <div class="days" id="days"></div>
-      <p class="note" data-uz="Jadval namuna sifatida, 7-sinf uchun koʻrsatilgan.">Расписание примерное, для 7 класса.</p>
-    </div>
-  </div>
-</section>
-
-<section id="clubs" class="block clubs">
-  <div class="lead">
-    <h2 data-uz="Darsdan keyin">После уроков</h2>
-    <p data-uz="Olti toʻgarak: uchtasi bilim, uchtasi sport uchun.">Шесть кружков: три для головы, три для спорта.</p>
-  </div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Расписание кружков">
-  <table>
-    <thead><tr>
-      <th data-uz="Toʻgarak">Кружок</th><th data-uz="Kunlar">Дни</th><th data-uz="Vaqt">Время</th><th data-uz="Sinflar">Классы</th>
-    </tr></thead>
-    <tbody>
-      <tr><th data-uz="Matematika">Математика</th><td class="s" data-uz="Du, Pay">Пн, чт</td><td class="s">14:30–15:30</td><td class="s">5–11</td></tr>
-      <tr><th data-uz="Ingliz tili">Английский</th><td class="s" data-uz="Se, Ju">Вт, пт</td><td class="s">14:30–15:30</td><td class="s">3–11</td></tr>
-      <tr><th data-uz="Tarix">История</th><td class="s" data-uz="Chor">Ср</td><td class="s">14:30–15:30</td><td class="s">6–11</td></tr>
-      <tr class="sport"><th data-uz="Futbol">Футбол</th><td class="s" data-uz="Du, Chor, Ju">Пн, ср, пт</td><td class="s">15:00–16:30</td><td class="s">2–11</td></tr>
-      <tr class="sport"><th data-uz="Taekvondo">Таэквондо</th><td class="s" data-uz="Se, Pay">Вт, чт</td><td class="s">15:00–16:30</td><td class="s">1–11</td></tr>
-      <tr class="sport"><th data-uz="Basketbol">Баскетбол</th><td class="s" data-uz="Se, Pay, Sha">Вт, чт, сб</td><td class="s">16:30–18:00</td><td class="s">5–11</td></tr>
-    </tbody>
-  </table>
+  <h2 data-uz="Qaysi sinfni tanlash kerak">Какой класс выбрать</h2>
+  <div class="doors">
+    <article class="door base">
+      <div class="sign" aria-hidden="true">1-А</div>
+      <h3 data-uz="Oddiy sinf">Обычный класс</h3>
+      <p data-uz="Barcha fanlar teng oʻrganiladi. Farzandingiz hali sevimli fanini tanlamagan boʻlsa, mos keladi.">Все предметы поровну. Подойдёт, если ребёнок ещё не выбрал любимый предмет.</p>
+    </article>
+    <article class="door eng">
+      <div class="sign" aria-hidden="true">English</div>
+      <h3 data-uz="Ingliz tili sinfi">Английский класс</h3>
+      <p data-uz="Ingliz tili chuqurroq oʻrganiladi. Tilni yaxshi koʻradigan bolalar uchun.">Английский изучают глубже. Для тех, кому нравятся языки.</p>
+    </article>
+    <article class="door math">
+      <div class="sign" aria-hidden="true">a² + b²</div>
+      <h3 data-uz="Matematika sinfi">Математический класс</h3>
+      <p data-uz="Matematika chuqurroq oʻrganiladi. Masala yechishni yaxshi koʻradigan bolalar uchun.">Математику изучают глубже. Для тех, кто любит решать задачи.</p>
+    </article>
   </div>
 </section>
 
-<section id="school" class="block school">
-  <div class="head">
-    <h2 data-uz="Gulnara Ibragimovna">Гульнара Ибрагимовна</h2>
-    <p class="role" data-uz="40-maktab direktori">Директор школы №40</p>
-    <p><span data-uz="Ota-onalarni qabul qilish:">Приём родителей:</span> <span class="s" data-uz="seshanba va payshanba, 14:00–16:00">вторник и четверг, 14:00–16:00</span></p>
+<section id="places" class="block places">
+  <div class="lead">
+    <h2 data-uz="Darslar shu yerda oʻtadi">Здесь проходят уроки</h2>
+    <p data-uz="Suratni kattalashtirish uchun ustiga bosing.">Нажмите на фото, чтобы рассмотреть его.</p>
   </div>
-  <dl class="facts">
-    <div><dt data-uz="Oʻquvchilar">Учеников</dt><dd class="s">1 200</dd></div>
-    <div><dt data-uz="Oʻqituvchilar">Учителей</dt><dd class="s">78</dd></div>
-    <div><dt data-uz="Sinflar">Классов</dt><dd class="s">42</dd></div>
-    <div><dt data-uz="Ochilgan yili">Год открытия</dt><dd class="s">1975</dd></div>
-  </dl>
+  <div class="photos" id="photos"></div>
 </section>
 
-<section id="apply" class="block apply">
-  <div class="lead">
-    <h2 data-uz="Farzandingizni maktabga yozdiring">Запишите ребёнка в школу</h2>
-    <ol>
-      <li data-uz="Arizani toʻldiring, bir daqiqa kifoya.">Заполните заявку, это займёт минуту.</li>
-      <li data-uz="Maktab sizga qoʻngʻiroq qilib, uchrashuv vaqtini kelishadi.">Школа перезвонит и договорится о встрече.</li>
-      <li data-uz="Farzandingiz va hujjatlar bilan keling, sinfni birga tanlaymiz.">Приходите с ребёнком и документами, вместе выберем класс.</li>
-    </ol>
-  </div>
-  <form id="form" novalidate>
-    <label><span data-uz="Ismingiz">Ваше имя</span><input name="name" autocomplete="name" required></label>
-    <label><span data-uz="Telefon">Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required></label>
-    <div class="pair">
-      <label><span data-uz="Qaysi sinfga">В какой класс</span><select name="grade" id="grade"></select></label>
-      <label><span data-uz="Sinf turi">Тип класса</span><select name="type" id="type">
-        <option value="base" data-uz="Oddiy">Обычный</option>
-        <option value="eng" data-uz="Ingliz tili">Английский</option>
-        <option value="math" data-uz="Matematika">Математика</option>
-      </select></label>
-    </div>
-    <button class="btn" type="submit" data-uz="Ariza qoldirish">Записать ребёнка</button>
-    <p id="msg" role="status" aria-live="polite"></p>
-  </form>
+<section id="news" class="block news">
+  <h2 data-uz="Maktab yangiliklari">Новости школы</h2>
+  <div class="feed" id="feed"></div>
 </section>
 </main>
 
-<footer id="contacts">
-  <div class="big">40-IDUM</div>
+<footer id="contacts" data-dark>
+  <h2 data-uz="Aloqa">Контакты</h2>
   <address>
-    <p><span data-uz="Manzil">Адрес</span><b class="s" data-uz="Fargʻona shahri, koʻcha va uy raqami">г. Фергана, улица и номер дома</b></p>
-    <p><span data-uz="Telefon">Телефон</span><b class="s">+998 73 000 00 00</b></p>
-    <p><span>Telegram</span><b class="s">@maktab40</b></p>
-    <p><span data-uz="Ish vaqti">Часы работы</span><b class="s" data-uz="Du–Sha, 8:00–17:00">Пн–сб, 8:00–17:00</b></p>
+    <p class="wide"><span data-uz="Telefon">Телефон</span><b><i class="s">+998 73 000 00 00</i></b></p>
+    <p class="wide"><span>Telegram</span><b><i class="s">@maktab40</i></b></p>
+    <p><span data-uz="Manzil">Адрес</span><b><i class="s" data-uz="Fargʻona shahri, koʻcha va uy raqami">г. Фергана, улица и номер дома</i></b></p>
+    <p><span data-uz="Ish vaqti">Часы работы</span><b><i class="s" data-uz="Du–Sha, 8:00–17:00">Пн–сб, 8:00–17:00</i></b></p>
+    <p><span data-uz="Direktor qabuli">Приём у директора</span><b><i class="s" data-uz="Se va Pay, 14:00–16:00">Вт и чт, 14:00–16:00</i></b></p>
   </address>
-  <p class="demo"><span class="s" data-uz="Punktir bilan">Пунктиром</span> <span data-uz="namuna maʼlumotlar belgilangan, ular maktab maʼlumotlariga almashtiriladi. 3D-bino ham shartli.">отмечены примерные данные, их заменим на настоящие. 3D-здание тоже условное.</span></p>
+  <p class="demo"><span class="s" data-uz="Punktir bilan">Пунктиром</span> <span data-uz="namuna maʼlumotlar belgilangan. Suratlar, yangiliklar va 3D-bino ham vaqtincha.">отмечены примерные данные. Фото, новости и 3D-здание тоже временные.</span></p>
 </footer>
 
+<dialog id="viewer"><form method="dialog"><button aria-label="Закрыть / Yopish">×</button></form><img id="big" alt=""><p id="cap"></p></dialog>
+
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feImage id="lensmap" x="0" y="0" result="map" preserveAspectRatio="none"/>
+  <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="soft"/>
+  <feDisplacementMap in="soft" in2="map" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+</filter></svg>
+
+<script src="js/content.js"></script>
 <script src="js/main.js"></script>
 <script src="js/scene.bundle.js"></script>
 </body>
