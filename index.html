@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f4e9e'/><path d='M5 17 27 6 20 26l-5-7z' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geologica:wght@400;600;700;900&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geologica:wght@300;400;600;700;800;900&family=Golos+Text:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -23,7 +23,6 @@
 <a class="skip" href="#about" data-uz="Asosiy qismga oʻtish">Перейти к содержанию</a>
 
 <header class="top glass" id="top">
-  <a class="logo" href="#stage" aria-label="40-IDUM"><b>40</b><span>IDUM</span></a>
   <nav id="nav" aria-label="Разделы">
     <i class="lens" aria-hidden="true"></i>
     <a href="#about" data-uz="Maktab">О школе</a>
@@ -31,13 +30,34 @@
     <a href="#places" data-uz="Suratlar">Фото</a>
     <a href="#news" data-uz="Yangiliklar">Новости</a>
   </nav>
-  <div class="lang" role="group" aria-label="Язык / Til">
-    <button type="button" data-lang="ru" aria-pressed="true">Рус</button>
-    <button type="button" data-lang="uz" aria-pressed="false">Oʻzb</button>
+  <a class="logo" id="logo" href="#stage" aria-label="40-IDUM">
+    <span class="emblem" aria-hidden="true">
+      <svg class="star" viewBox="0 0 48 48"><g class="s1"><rect x="8" y="8" width="32" height="32"/><rect x="8" y="8" width="32" height="32" transform="rotate(45 24 24)"/></g><g class="s2"><rect x="12" y="12" width="24" height="24"/><rect x="12" y="12" width="24" height="24" transform="rotate(45 24 24)"/></g></svg>
+      <svg class="plane" viewBox="0 0 48 40"><path d="M2 17 46 2 32 36l-9-13z" fill="#fff"/><path d="M46 2 23 23l-2 12 5-8z" fill="#f2a03d"/></svg>
+    </span>
+    <span class="word" aria-hidden="true"><span class="roll" data-uz="40-IDUM">40-IDUM</span><span class="roll alt" data-uz="40-maktab">Школа №40</span></span>
+  </a>
+  <div class="side">
+    <div class="lang" role="group" aria-label="Язык / Til">
+      <button type="button" data-lang="ru" aria-pressed="true">Рус</button>
+      <button type="button" data-lang="uz" aria-pressed="false">Oʻzb</button>
+    </div>
+    <a class="btn small" href="#contacts" data-uz="Aloqa">Контакты</a>
+    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Меню / Menyu"><i></i><i></i></button>
   </div>
-  <a class="btn small" href="#contacts" data-uz="Aloqa">Контакты</a>
-  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Меню / Menyu"><i></i><i></i></button>
 </header>
+
+<div class="menu" id="menu" inert>
+  <a href="#about" data-uz="Maktab">О школе</a>
+  <a href="#classes" data-uz="Sinflar">Классы</a>
+  <a href="#places" data-uz="Suratlar">Фото</a>
+  <a href="#news" data-uz="Yangiliklar">Новости</a>
+  <a href="#contacts" data-uz="Aloqa">Контакты</a>
+  <div class="lang" role="group" aria-label="Язык / Til">
+    <button type="button" data-lang="ru" aria-pressed="true">Русский</button>
+    <button type="button" data-lang="uz" aria-pressed="false">Oʻzbekcha</button>
+  </div>
+</div>
 
 <main>
 <section id="stage" class="stage" aria-label="Знакомство со школой">
@@ -46,7 +66,7 @@
 
     <div class="chapter hero on" data-from="0" data-to=".07">
       <div class="intro">
-        <h1 data-uz="40-maktab">Школа №40</h1>
+        <h1 data-uz="40-<b>maktab</b>">Школа <b>№40</b></h1>
         <p data-uz="Fargʻonadagi ixtisoslashtirilgan davlat umumtaʼlim maktabi. 1-sinfdan 11-sinfgacha, ingliz tili va matematika chuqur oʻrgatiladi.">Специализированная государственная общеобразовательная школа в Фергане. С 1 по 11 класс, с углублённым английским и математикой.</p>
         <div class="acts">
           <a class="btn" href="#enter" id="go" data-uz="Maktabga kirish">Войти в школу</a>
@@ -82,52 +102,57 @@
     </div>
 
     <div class="chapter final" data-from=".94" data-to="1">
-      <h2 data-uz="Maktab bilan tanishishga keling">Приходите познакомиться со школой</h2>
+      <h2 data-uz="Maktab bilan <b>tanishishga keling</b>">Приходите <b>познакомиться со школой</b></h2>
       <a class="btn" href="#contacts" data-uz="Aloqa">Контакты</a>
     </div>
   </div>
 </section>
 
-<section id="about" class="block about">
-  <h2 data-uz="Birinchi qoʻngʻiroqdan bitiruvgacha bitta maktab">Одна школа от первого звонка до выпускного</h2>
-  <div class="text">
-    <p data-uz="40-IDUMda bolalar 1-sinfdan 11-sinfgacha oʻqiydi. Oddiy sinfni yoki ingliz tili va matematika chuqur oʻrgatiladigan sinfni tanlash mumkin.">В 40-IDUM дети учатся с 1 по 11 класс. Можно выбрать обычный класс или класс с углублённым английским либо математикой.</p>
-    <p data-uz="Darsdan keyin futbol, basketbol, taekvondo, matematika, ingliz tili va tarix toʻgaraklari ishlaydi.">После занятий работают кружки: футбол, баскетбол, таэквондо, математика, английский и история.</p>
-    <p class="head"><b data-uz="Gulnara Ibragimovna">Гульнара Ибрагимовна</b><span data-uz="40-maktab direktori">Директор школы №40</span></p>
+<section class="story" id="story" data-dark>
+  <span class="anchor" id="about"></span>
+  <div class="pin">
+    <div class="pic"><img src="img/front.jpg" alt=""></div>
+    <i class="rule one" aria-hidden="true"></i><i class="rule two" aria-hidden="true"></i>
+    <h2 class="line" id="line" data-uz="Birinchi qoʻngʻiroqdan <b>bitiruvgacha</b> bitta maktab">Одна школа <b>от первого звонка</b> до выпускного</h2>
+    <div class="text">
+      <p class="big" data-uz="40-IDUMda bolalar <b>1-sinfdan <span class='nw'>11-sinfgacha</span></b> oʻqiydi">В 40-IDUM дети учатся <b>с 1 по 11 класс</b></p>
+      <p data-uz="Oddiy sinfni yoki ingliz tili va matematika chuqur oʻrgatiladigan sinfni tanlash mumkin. Futbol, basketbol, taekvondo, matematika, ingliz tili va tarix toʻgaraklari ishlaydi.">Можно выбрать обычный класс или класс с углублённым английским либо математикой. Работают кружки: футбол, баскетбол, таэквондо, математика, английский и история.</p>
+      <p class="head"><b data-uz="Gulnara Ibragimovna">Гульнара Ибрагимовна</b><span data-uz="40-maktab direktori">Директор школы №40</span></p>
+    </div>
   </div>
 </section>
 
 <section id="classes" class="block classes">
-  <h2 data-uz="Qaysi sinfni tanlash kerak">Какой класс выбрать</h2>
+  <h2 data-uz="Qaysi sinfni <b>tanlash kerak</b>">Какой класс <b>выбрать</b></h2>
   <div class="doors">
-    <article class="door base">
+    <article class="door base"><div class="leaf">
       <div class="sign" aria-hidden="true">1-А</div>
       <h3 data-uz="Oddiy sinf">Обычный класс</h3>
       <p data-uz="Barcha fanlar teng oʻrganiladi. Farzandingiz hali sevimli fanini tanlamagan boʻlsa, mos keladi.">Все предметы поровну. Подойдёт, если ребёнок ещё не выбрал любимый предмет.</p>
-    </article>
-    <article class="door eng">
+    </div></article>
+    <article class="door eng"><div class="leaf">
       <div class="sign" aria-hidden="true">English</div>
       <h3 data-uz="Ingliz tili sinfi">Английский класс</h3>
       <p data-uz="Ingliz tili chuqurroq oʻrganiladi. Tilni yaxshi koʻradigan bolalar uchun.">Английский изучают глубже. Для тех, кому нравятся языки.</p>
-    </article>
-    <article class="door math">
+    </div></article>
+    <article class="door math"><div class="leaf">
       <div class="sign" aria-hidden="true">a² + b²</div>
       <h3 data-uz="Matematika sinfi">Математический класс</h3>
       <p data-uz="Matematika chuqurroq oʻrganiladi. Masala yechishni yaxshi koʻradigan bolalar uchun.">Математику изучают глубже. Для тех, кто любит решать задачи.</p>
-    </article>
+    </div></article>
   </div>
 </section>
 
-<section id="places" class="block places">
+<section id="places" class="block places" data-dark>
   <div class="lead">
-    <h2 data-uz="Darslar shu yerda oʻtadi">Здесь проходят уроки</h2>
+    <h2 data-uz="Darslar <b>shu yerda oʻtadi</b>">Здесь проходят <b>уроки</b></h2>
     <p data-uz="Suratni kattalashtirish uchun ustiga bosing.">Нажмите на фото, чтобы рассмотреть его.</p>
   </div>
   <div class="photos" id="photos"></div>
 </section>
 
 <section id="news" class="block news">
-  <h2 data-uz="Maktab yangiliklari">Новости школы</h2>
+  <h2 data-uz="Maktab <b>yangiliklari</b>">Новости <b>школы</b></h2>
   <div class="feed" id="feed"></div>
 </section>
 </main>
