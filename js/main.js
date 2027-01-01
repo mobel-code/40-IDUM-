@@ -142,10 +142,10 @@ if (navigator.userAgentData) {
 }
 
 /* ---------- загрузка ---------- */
-// Держим заставку, пока не готов первый кадр: не меньше 1,7 с, чтобы самолётик долетел, и не больше 6 с
+// Держим заставку, пока не готов первый кадр: не меньше 1,7 с, чтобы самолётик долетел, и не больше 10 с
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const scene = new Promise((r) => { if (window.sceneReady) r(); else addEventListener('scene-ready', r, { once: true }); });
-Promise.race([Promise.all([scene, wait(calm ? 0 : 1700)]), wait(6000)]).then(() => {
+Promise.race([Promise.all([scene, wait(calm ? 0 : 1700)]), wait(10000)]).then(() => {
   const l = $('#loader');
   l.classList.add('out');
   root.classList.remove('loading');
