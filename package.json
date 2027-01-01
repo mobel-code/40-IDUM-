@@ -10,6 +10,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.7"
   }
 }
