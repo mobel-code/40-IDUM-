@@ -1,0 +1,14 @@
+{
+  "name": "school40-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/scene.js --bundle --minify --format=iife --outfile=js/scene.bundle.js"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
