@@ -25,6 +25,7 @@ function setLang(next) {
   // Буквы логотипа по отдельности, чтобы перелистывались волной
   $$('.roll').forEach((e) => { e.innerHTML = [...e.textContent].map((c, n) => `<i style="--i:${n}">${c}</i>`).join(''); });
   try { localStorage.setItem('lang', next); } catch {}
+  dispatchEvent(new Event('langchange'));
 }
 $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 let saved;
