@@ -167,12 +167,32 @@
   <h2 data-uz="Aloqa">Контакты</h2>
   <address>
     <p class="wide"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 6 8 9c-3 15 16 34 31 31l3-7-9-6-5 4c-5-2-9-6-11-11l4-5z"/></svg><span data-uz="Telefon">Телефон</span><b><i>+998 73 000 00 00</i></b></p>
-    <p class="wide"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43C14 32 9 26 9 19a15 15 0 0 1 30 0c0 7-5 13-15 24z"/><circle cx="24" cy="19" r="5"/></svg><span data-uz="Manzil">Адрес</span><b><i data-uz="Fargʻona shahri, koʻcha va uy raqami">г. Фергана, улица и номер дома</i></b></p>
+    <p class="wide"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43C14 32 9 26 9 19a15 15 0 0 1 30 0c0 7-5 13-15 24z"/><circle cx="24" cy="19" r="5"/></svg><span data-uz="Manzil">Адрес</span><b><i data-uz="Fargʻona shahri, Farobiy koʻchasi, 7">г. Фергана, ул. Фаробий, 7</i></b></p>
     <p><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22 43 7l-7 33-13-10-5 9-2-13z"/><path d="M16 26 43 7"/></svg><span>Telegram</span><b><i>@maktab40</i></b></p>
     <p><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M24 13v12l8 5"/></svg><span data-uz="Ish vaqti">Часы работы</span><b><i data-uz="Du–Sha, 8:00–17:00">Пн–сб, 8:00–17:00</i></b></p>
     <p><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-10 7-15 16-15s15 5 16 15"/></svg><span data-uz="Direktor qabuli">Приём у директора</span><b><i data-uz="Se va Pay, 14:00–16:00">Вт и чт, 14:00–16:00</i></b></p>
   </address>
-  <p class="demo"><span data-uz="Aloqa maʼlumotlari, oʻquvchi va oʻqituvchilar soni hozircha taxminiy. Suratlar va yangiliklar ham vaqtincha. 3D-maktab reja asosida, oʻlchamlari taxminiy.">Контакты, число учеников и учителей пока примерные. Фото и новости тоже временные. 3D-школа построена по плану, размеры примерные.</span></p>
+  <div class="reach">
+    <div class="card map">
+      <iframe id="map" data-at="40.38191,71.7541" title="Карта: школа №40 / Xarita: 40-maktab" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div>
+        <h3 data-uz="Bizni qanday topish mumkin">Как нас найти</h3>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=40.38191,71.7541" target="_blank" rel="noopener" data-uz="Yoʻnalish tuzish">Построить маршрут</a>
+      </div>
+    </div>
+    <form class="card cform" id="cform" novalidate hidden>
+      <h3 data-uz="Bizga yozing">Напишите нам</h3>
+      <label><span data-uz="Ismingiz">Имя</span><input name="first" autocomplete="given-name" maxlength="60" required></label>
+      <label><span data-uz="Familiyangiz">Фамилия</span><input name="last" autocomplete="family-name" maxlength="60"></label>
+      <label><span data-uz="Telefon raqamingiz">Номер телефона</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+998 90 123 45 67"></label>
+      <label><span>Telegram</span><input name="telegram" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="@username"></label>
+      <label class="full"><span data-uz="Xabar">Сообщение</span><textarea name="message" rows="3" maxlength="2000" required></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="full" id="fcap"></div>
+      <div class="full frow"><button class="btn" type="submit" data-uz="Yuborish">Отправить</button><span class="fstat" role="status"></span></div>
+    </form>
+  </div>
+  <p class="demo"><span data-uz="Telefon, Telegram, ish va qabul vaqti, oʻquvchi va oʻqituvchilar soni hozircha taxminiy. Suratlar va yangiliklar ham vaqtincha. 3D-maktab reja asosida, oʻlchamlari taxminiy.">Телефон, Telegram, часы работы и приёма, число учеников и учителей пока примерные. Фото и новости тоже временные. 3D-школа построена по плану, размеры примерные.</span></p>
 </footer>
 
 <dialog id="viewer"><form method="dialog"><button aria-label="Закрыть / Yopish">×</button></form><img id="big" alt=""><p id="cap"></p></dialog>
@@ -185,6 +205,7 @@
 
 <script src="js/content.js"></script>
 <script src="js/main.js"></script>
+<script src="js/form.js"></script>
 <script src="js/scene.bundle.js"></script>
 </body>
 </html>
