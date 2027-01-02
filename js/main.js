@@ -10,7 +10,7 @@ function drawContent() {
   // Три колонки: фото раскладываются по очереди, в каждой одно высокое
   const card = (p, n) => `<button type="button" data-n="${n}"${n % 6 === 0 || n % 6 === 4 || n % 6 === 2 ? ' class="tall"' : ''}><img src="${p.img}" alt="" loading="lazy"><span>${p.text[i]}</span></button>`;
   $('#photos').innerHTML = [0, 1, 2].map((k) => `<div class="col">${PHOTOS.map((p, n) => (n % 3 === k ? card(p, n) : '')).join('')}</div>`).join('');
-  $('#feed').innerHTML = NEWS.map((n) => `<article class="item"><img src="${n.img}" alt="" loading="lazy"><div>
+  $('#feed').innerHTML = NEWS.map((n) => `<article class="card item"><img src="${n.img}" alt="" loading="lazy"><div>
     <time${n.sample ? ' class="s"' : ''}>${n.date[i]}</time><h3>${n.title[i]}</h3><p>${n.text[i]}</p></div></article>`).join('');
 }
 function setLang(next) {
@@ -69,7 +69,7 @@ const parts = links.map((a) => [a, $(a.getAttribute('href')).closest('section')]
 const darks = $$('[data-dark]');
 function follow() {
   const under = (el, y) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; };
-  top_.classList.toggle('dark', menu_.classList.contains('open') || darks.some((d) => under(d, 46)));
+  top_.classList.toggle('dark', menu_.classList.contains('open') || darks.some((d) => under(d, 46) && !d.classList.contains('light')));
   const now = (parts.find(([, el]) => under(el, innerHeight * .4)) || [null])[0];
   if (now !== active) {
     active = now;
@@ -78,21 +78,44 @@ function follow() {
   }
 }
 
-// Бегущая строка, раскрытие картинки и колонки фото: всё считается от прокрутки
+// Лестница классов, её переход в фото и колонки фото: всё считается от прокрутки
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 root.classList.toggle('calm', calm);
-const story = $('#story'), line = $('#line'), places = $('#places');
+if (calm) $('#story').classList.remove('light');
+const story = $('#story'), pic = $('#pic'), nums = [...$('#nums').children], places = $('#places');
 const part = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 const ease = (t) => t * t * (3 - 2 * t);
+// Фото лежит на весь экран, а видно его через одиннадцать окон-ступеней.
+// run: ступени вырастают по одной, grow: окна смыкаются и открывают фото целиком
+function climb(run, grow) {
+  const pin = pic.parentNode, W = pin.clientWidth, H = pin.clientHeight, line = $('.line');
+  const pad = line.offsetLeft, phone = W <= 760, gap = phone ? 3 : 6, foot = H - Math.min(pad, H * .06);
+  const cap = nums[10].offsetHeight + 8;
+  const top = (phone ? line.offsetTop + line.offsetHeight + 8 : Math.max(100, H * .13)) + cap;
+  const low = (foot - top) * .12, w = (W - 2 * pad - gap * 10) / 11, mix = (a, b, t) => a + (b - a) * t;
+  let d = '';
+  nums.forEach((n, i) => {
+    const up = 1 - (1 - part(run * 12.5 - i, 0, 1.5)) ** 3, t = ease(part(grow, (10 - i) * .025, .75 + (10 - i) * .025));
+    const h = mix(low, foot - top, i / 10) * up, x0 = pad + i * (w + gap);
+    const x = mix(x0, i * W / 11, t), r = mix(x0 + w, (i + 1) * W / 11 + .6, t), y = mix(foot - h, 0, t), b = mix(foot, H, t);
+    const c = Math.min(mix(Math.min(14, w * .22), 0, t), h / 2);
+    if (h > 1) d += `M${x} ${b}V${y + c}Q${x} ${y} ${x + c} ${y}H${r - c}Q${r} ${y} ${r} ${y + c}V${b}Z`;
+    n.style.transform = `translate(${x0 + w / 2}px,${foot - h - 8}px) translate(-50%,-100%)`;
+    n.style.opacity = up * (1 - part(grow, 0, .25));
+  });
+  // Пока видны ступени, фото опущено, чтобы в них попало здание
+  pic.firstElementChild.style.transform = `translateY(${top * (phone ? .92 : .6) * (1 - ease(part(grow, 0, .75)))}px)`;
+  pic.style.clipPath = grow >= 1 ? 'none' : `path('${d || 'M0 0Z'}')`;
+}
 function tell() {
   if (calm) return;
   const r = story.getBoundingClientRect();
   if (r.top < innerHeight && r.bottom > 0) {
-    const p = part(-r.top, 0, r.height - innerHeight), run = part(p, 0, .58), w = line.offsetWidth;
-    story.style.setProperty('--run', run);
-    story.style.setProperty('--grow', ease(part(p, .54, .76)));
-    story.style.setProperty('--show', ease(part(p, .74, .86)));
-    line.style.transform = `translateX(${innerWidth * .3 - run * (w + innerWidth * .32)}px)`;
+    const way = r.height - innerHeight, p = part(-r.top, 0, way), grow = part(p, .44, .76);
+    climb(part(-r.top, -innerHeight * .55, way * .38), grow);
+    story.classList.toggle('light', grow < .94);
+    story.style.setProperty('--hide', ease(part(grow, 0, .3)));
+    story.style.setProperty('--show', ease(part(p, .74, .88)));
   }
   const q = places.getBoundingClientRect();
   if (q.top < innerHeight && q.bottom > 0) {
@@ -100,7 +123,7 @@ function tell() {
     $$('.col').forEach((c, i) => c.style.setProperty('--y', `${t * [-40, 130, -90][i] * k}px`));
   }
 }
-addEventListener('scroll', () => { follow(); tell(); }, { passive: true });
+addEventListener('scroll', () => { tell(); follow(); }, { passive: true });
 addEventListener('resize', tell);
 follow();
 tell();
