@@ -615,6 +615,7 @@ async function start(furniture) {
   }
 
   /* ---------- маршрут: [доля прокрутки, камера, взгляд] ---------- */
+  const END = 1.17;   // последний облёт длиннее старого маршрута, остальные доли не менялись
   const keys = [
     [0, [-13, 21, 74], [-5, 16.5, 0]],
     [.11, [-5, 12, 53], [-1, 5, 6]],
@@ -631,7 +632,10 @@ async function start(furniture) {
     [.82, [15.4, 2.3, -44.5], [8, 2, -58]],
     [.87, [7, 2.8, -51.5], [-12, 2.2, -54]],
     [.92, [-11.5, 2.5, -48.7], [-40, 3, -54]],
-    [1, [-26, 28, -62], [-22, 38, -190]],
+    // Вылет из спортзала: подъём над полем, разворот и вся школа сверху на фоне гор
+    [.965, [-34, 12, -37], [-62, 3, -66]],
+    [1.03, [-62, 25, -2], [-46, 4, -58]],
+    [END, [-58, 35, 68], [-3, 4, -22]],
   ];
   const curve = (n) => new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k[n])), false, 'centripetal');
   const posC = curve(1), lookC = curve(2);
@@ -688,7 +692,7 @@ async function start(furniture) {
 
   const progress = () => {
     const r = stage.getBoundingClientRect();
-    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    return END * Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
   };
 
   const chapters = [...document.querySelectorAll('.chapter')];
@@ -816,7 +820,7 @@ async function start(furniture) {
     const dt = Math.min(400, time - last || 16); last = time;
     adapt(dt);
     // Пока помещения достраиваются, камера ждёт у двери
-    const goal = Math.min(progress(), inner || whole ? 1 : .27);
+    const goal = Math.min(progress(), inner || whole ? END : .27);
     cur += (goal - cur) * (1 - Math.exp(-dt / 130));
     if (Math.abs(goal - cur) < .00004) cur = goal;
     showText(goal);
