@@ -143,7 +143,6 @@ nav a{position:relative;text-decoration:none;font-weight:500;font-size:16.5px;pa
 @media (min-width:761px){.block{padding-top:max(122px,10vw)}}
 .block h2{font-size:clamp(32px,4.4vw,60px);color:var(--deep)}
 .lead p{margin-top:18px;max-width:34em;color:var(--soft);font-size:20px}
-.s{border-bottom:2px dotted var(--apricot)}
 
 /* Лестница классов раскрывается в фото на весь экран. Форму ступеней, --hide, --show задаёт js/main.js */
 .story{position:relative;height:400vh;background:#f4f9fc;color:#fff}
@@ -151,21 +150,36 @@ nav a{position:relative;text-decoration:none;font-weight:500;font-size:16.5px;pa
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .pic{position:absolute;inset:0;will-change:clip-path}
 .pic img{display:block;width:100%;height:100%;object-fit:cover}
-.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,23,64,.95) 22%,rgba(11,23,64,.3) 78%);opacity:var(--show,0)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,23,64,.95) 22%,rgba(11,23,64,.3) 78%);opacity:0}
 .line{position:absolute;left:var(--pad);top:max(112px,13.5vh);font-weight:800;font-size:clamp(28px,min(5vw,9.4vh),84px);line-height:1.06;letter-spacing:-.035em;color:var(--deep);opacity:calc(1 - var(--hide,0))}
 .line b{display:block;font-weight:800;color:var(--cobalt)}
 .nums i{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:8px;font-style:normal;opacity:0}
 .nums b{font:700 clamp(15px,min(1.9vw,4vh),28px)/1 var(--display);color:var(--deep)}
 .nums svg{box-sizing:border-box;width:clamp(26px,min(4vw,7vh),56px);aspect-ratio:1;padding:18%;border-radius:26%;background:var(--cobalt);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.story .text{position:absolute;left:var(--pad);bottom:clamp(28px,9vh,90px);width:min(640px,calc(100% - 2*var(--pad)));display:grid;gap:20px;font-size:19px;opacity:var(--show,0);transform:translateY(calc(40px*(1 - var(--show,0))))}
-.big{font:800 clamp(30px,min(4vw,8vh),60px)/1.08 var(--display);letter-spacing:-.03em;text-wrap:balance}
-.big b{font-weight:800;color:#ffc680}
-.head b{display:block;font:700 25px/1.25 var(--display);letter-spacing:-.02em}
-.head span{color:#c9d7ec}
+/* На фото школы текст лежит на трёх карточках, они поднимаются одна за другой */
+.story .text{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(24px,6vh,60px);display:grid;grid-template-columns:1.1fr 1.35fr .9fr;gap:clamp(14px,1.6vw,24px);opacity:var(--show,0)}
+.story .card{--tone:var(--cobalt);--in:clamp(22px,2vw,32px);--n:40px;translate:0 calc(var(--n)*(1 - var(--show,0)));box-shadow:0 22px 50px -12px rgba(11,23,64,.5)}
+.story .card:nth-child(2){--n:80px}.story .card:nth-child(3){--n:120px}
+.story .card svg{box-sizing:border-box;display:block;width:52px;height:52px;padding:11px;border-radius:14px;background:var(--cobalt);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.story .card p{margin:16px 0 0}
+.story .card .big{color:var(--deep);font:800 clamp(25px,2.3vw,36px)/1.14 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.story .big b{font-weight:800}
+.story .head b{display:block;color:var(--deep);font:700 clamp(22px,1.8vw,27px)/1.2 var(--display);letter-spacing:-.02em}
+.story .head span{display:block;margin-top:6px}
+@media (hover:hover){.story .card:hover svg{transform:scale(1.1) rotate(-6deg)}}
+/* Узкий экран: значок слева, текст во всю ширину */
+@media (max-width:1020px){
+  .story .text{grid-template-columns:1.35fr 1fr;gap:12px}
+  .story .card{--in:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+  .story .card:nth-child(2){grid-area:2/1/3/3}
+  .story .card p{margin:0}
+  .story .card svg{width:46px;height:46px;padding:10px}
+}
 .calm .story{height:auto;background:var(--deep)}
 .calm .pin{position:relative;height:auto;min-height:100vh;padding:130px var(--pad) 80px}
 .calm .nums{display:none}.calm .pic::after{opacity:1}
-.calm :is(.line,.story .text){position:relative;left:0;top:0;bottom:0;margin:0 0 50px;opacity:1;transform:none}
+.calm .story .card{translate:none}
+.calm :is(.line,.story .text){position:relative;left:0;right:0;top:0;bottom:0;margin:0 0 50px;opacity:1;transform:none}
 .calm .line{color:#fff}.calm .line b{color:#ffc680}
 
 /* Выбор класса: у каждого свой цвет, табличка как над дверью в коридоре и значок */
@@ -203,7 +217,6 @@ dialog button{position:absolute;right:0;top:-54px;width:48px;height:48px;border:
 .item:first-child img{flex:1 1 300px;height:0}
 .item:first-child>div{align-self:stretch;padding:var(--in)}
 .item time{display:inline-block;padding:5px 12px;border-radius:10px;background:var(--sky);color:var(--cobalt);font-size:16px;font-weight:600;line-height:1.3}
-.item time.s{border:2px dotted var(--apricot)}
 .item h3{margin:12px 0 0;font-size:clamp(21px,1.7vw,25px);line-height:1.2}
 .item:first-child h3{font-size:clamp(26px,2.7vw,38px)}
 .item p{margin-top:8px}
@@ -221,6 +234,19 @@ address .wide span{color:#3d4f6e;font-size:17px}
 address b{text-wrap:balance;align-self:start;font-weight:600;font-size:20px;line-height:1.35;overflow-wrap:break-word}
 address .wide b{font:800 clamp(24px,2.7vw,42px)/1.22 var(--display);letter-spacing:-.035em}
 address i{font-style:normal}
+/* Лёгкое движение под курсором: название, цифры, конец прогулки, контакты */
+.plate,address p{transition:transform .25s cubic-bezier(.3,1,.4,1),box-shadow .25s,border-color .25s}
+.final{transition:opacity .3s,visibility .3s,transform .25s cubic-bezier(.3,1,.4,1),box-shadow .25s}
+:is(.stats,address) svg{transition:transform .3s cubic-bezier(.3,1.5,.5,1),background .25s,stroke .25s}
+.stats dd{transition:color .25s}
+@media (hover:hover){
+  :is(.plate,.final):hover{transform:translateY(-4px);box-shadow:0 30px 56px -14px rgba(11,23,64,.62)}
+  .plate:hover{border-color:rgba(255,255,255,.6)}
+  address p:hover{transform:translateY(-6px);box-shadow:0 24px 40px -14px rgba(0,0,0,.6)}
+  :is(.stats div,address p):hover svg{transform:scale(1.1) rotate(-6deg)}
+  .stats div:hover svg{background:var(--cobalt);stroke:#fff}
+  .stats div:hover dd{color:var(--cobalt)}
+}
 .demo{color:#c9d7ec;font-size:16px;max-width:70ch}
 .defs{position:absolute}
 
@@ -285,8 +311,12 @@ address i{font-style:normal}
   .jet{scale:1;offset-path:path("M130 116C214 122 238 44 304 62S382 122 478 44")}
   .story{height:360vh}
   .line{left:16px;top:92px;font-size:min(9.5vw,6vh,44px)}
-  .pic::after{background:linear-gradient(0deg,rgba(11,23,64,.97) 40%,rgba(11,23,64,.25))}
-  .story .text{left:20px;width:auto;right:20px;bottom:30px;gap:14px;font-size:17px}
+  .story .text{left:14px;right:14px;bottom:14px;grid-template-columns:1fr;gap:10px}
+  .story .card{--in:16px;gap:14px;border-radius:20px}
+  .story .card:nth-child(2){grid-area:auto}
+  .story .card p{font-size:16px;line-height:1.42}
+  .story .card .big{font-size:23px}
+  .story .card svg{width:42px;height:42px;padding:9px;border-radius:12px}
   .doors{grid-template-columns:1fr;margin-top:28px}
   .sign{padding-block:24px;margin-bottom:22px;font-size:38px}
   .card p{font-size:17px}
@@ -326,13 +356,16 @@ address i{font-style:normal}
 @media (prefers-reduced-motion:reduce){
   .mark .fill{clip-path:none;animation:none}.jet,.trail{display:none}
   .loader.out{animation:none;display:none}
-  .photos button,.lens,.roll i,.star g,.card,.menu{transition:none}
+  .photos button,.lens,.roll i,.star g,.card,.menu,.plate,.final,address p,:is(.stats,address) svg{transition:none}
+  :is(.card,.plate,.final,address p,.photos button):hover,:is(.stats div,address p,.story .card):hover svg{transform:none}
   .fly .plane{animation:none;offset-path:none;left:12px;top:14px}
 }
 
 /* Телефон, повёрнутый набок: всё на первом экране помещается по высоте */
 @media (max-height:480px) and (orientation:landscape){
-  .pic::after{background:linear-gradient(90deg,rgba(11,23,64,.95) 45%,rgba(11,23,64,.6))}
+  .story .text{bottom:12px;gap:10px}
+  .story .card{--in:14px}
+  .story .card p{font-size:16px;line-height:1.4}
   .hero{padding:88px var(--pad) 10px}
   .intro{max-width:640px}
   .plate{padding:12px 20px;border-radius:20px}
