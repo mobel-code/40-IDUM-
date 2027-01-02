@@ -21,7 +21,7 @@ function ballMaps(small) {
 }
 
 export function gym({ scene, box, plane, drawn, mat, win, glass, wall, trim, C, small, renderer, GYM }) {
-  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, soft, spot, strip, pipes, mirror } = interior({ scene, box, mat, drawn, small });
+  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, soft, spot, strip, corners, pipes, mirror } = interior({ scene, box, mat, drawn, small });
   const [x0, x1] = GYM.x, [z0, z1] = GYM.z, h = GYM.h, FLOOR = .05, W = x0 + .36, E = x1 - .36, N = z0 + .36, S = z1 - .36, r = small ? 1 : 2;
   const font = (n, k = 700) => `${k} ${n}px Geologica, sans-serif`, IN = { shadow: true };
   const plaster = paint(0xf3ecdd), dado = paint(0x6fb0c0, { roughness: .5 }), white = mat(0xfbfaf5, { roughness: .45 }), steel = mat(0xb4babd, { roughness: .35, metalness: .85 }), dark = mat(0x2b3136, { roughness: .5, metalness: .4 });
@@ -259,5 +259,6 @@ export function gym({ scene, box, plane, drawn, mat, win, glass, wall, trim, C, 
   const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), y = FLOOR + .01;
   const under = many(flat, soft(spot, .6), [...balls.slice(0, 3).map(([x, , z]) => [x, y, z, 0, [.42, 1, .42]]), ...balls.slice(0, 3).map(([x, , z]) => [x, y + .002, z, 0, [.22, 1, .22]]), [RX, y, RZ, 0, [2.5, 1, .9]], ...seats.map(([x, , z]) => [x, y, z, 0, [4.1, 1, .75]]), [8.7, y, -58.1, 0, [10.4, 1, 10.4]], [rx, y, -59.6, 0, [3, 1, 5.4]], ...bags.map(([x]) => [x, FLOOR + .058, bz, 0, [.9, 1, .9]])]);
   under.receiveShadow = false; under.renderOrder = 1;
+  corners(W, E, N, S, FLOOR, h - .02, 1.5, 1.0);
   return { group: details, reflect };
 }

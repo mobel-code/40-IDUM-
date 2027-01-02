@@ -1,10 +1,9 @@
 // Пролёт над школой №40: вся сцена строится кодом, камера привязана к прокрутке.
 // Расположение корпусов по схеме школы, размеры приблизительные, в метрах. Фасад смотрит в сторону +z.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { N8AOPass } from 'n8ao';
+import { grove, weld } from './fast.js';
 import { gym } from './gym.js';
 import { football, village } from './field.js';
 import { corridor } from './corridor.js';
@@ -23,6 +22,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Сообщает экрану загрузки, что первый кадр готов
 function ready() { window.sceneReady = true; dispatchEvent(new Event('scene-ready')); }
+if (LITE) document.documentElement.classList.add('lite');
 function goFlat() { document.documentElement.classList.add('flat'); }
 
 let renderer;
@@ -57,24 +57,24 @@ if (renderer) {
     const m = window.MATERIALS;
     if (m) await Promise.all(Object.keys(m).map(async (k) => { m[k] = await picture('data:image/webp;base64,' + m[k]); }));
   });
-  // Мебель и картинки класса
-  const room = load('room').then(() => window.ROOM || load('room')).then(async () => {
-    const r = window.ROOM;
-    if (!r) return;
-    const glb = Uint8Array.from(atob(r.glb), (c) => c.charCodeAt(0)).buffer;
-    r.glb = null;
-    await Promise.all([new GLTFLoader().parseAsync(glb, '').then((m) => { r.models = m; }, () => {}), ...Object.keys(r.img).map(async (k) => { r.img[k] = await picture('data:image/webp;base64,' + r.img[k]); })]);
-  });
   const nature = load('nature').then(() => window.NATURE || load('nature')).then(async () => {
     const n = window.NATURE;
     if (!n) return;
     const glb = Uint8Array.from(atob(n.trees), (c) => c.charCodeAt(0)).buffer;
-    [n.models, n.leaves, n.bark, n.hills] = await Promise.all([new GLTFLoader().parseAsync(glb, ''), ...['leaves', 'bark', 'hills'].map((k) => picture('data:image/webp;base64,' + n[k]))]);
+    [n.models, n.leaves, n.bark, n.hills] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''), ...['leaves', 'bark', 'hills'].map((k) => picture('data:image/webp;base64,' + n[k]))]);
   });
-  Promise.all([sky, paints, nature, room, Promise.race([fonts, new Promise((r) => setTimeout(r, SHOT ? 4000 : 2000))]).catch(() => {})]).then(start);
+  // Мебель и картинки класса нужны только внутри: начинаем загрузку после всего, что видно с улицы
+  const room = Promise.all([sky, paints, nature]).then(() => load('room')).then(() => window.ROOM || load('room')).then(async () => {
+    const r = window.ROOM;
+    if (!r) return;
+    const glb = Uint8Array.from(atob(r.glb), (c) => c.charCodeAt(0)).buffer;
+    r.glb = null;
+    await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, '').then((m) => { r.models = m; }, () => {}), ...Object.keys(r.img).map(async (k) => { r.img[k] = await picture('data:image/webp;base64,' + r.img[k]); })]);
+  });
+  Promise.all([sky, paints, nature, Promise.race([fonts, new Promise((r) => setTimeout(r, SHOT ? 4000 : 2000))]).catch(() => {})]).then(() => start(room));
 }
 
-async function start() {
+async function start(furniture) {
   const small = LITE;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .74;
@@ -84,6 +84,16 @@ async function start() {
   // Лампы внутри школы светят на 24 метра: дальше их не считаем, это заметно ускоряет улицу
   const chunk = 'lights_fragment_begin', lamps = THREE.ShaderChunk[chunk].indexOf('getPointLightInfo');
   if (lamps > 0) THREE.ShaderChunk[chunk] = THREE.ShaderChunk[chunk].slice(0, lamps) + THREE.ShaderChunk[chunk].slice(lamps).replace('RE_Direct( directLight', 'if ( directLight.visible ) RE_Direct( directLight');
+  // Солнце, которое сейчас не светит, видеокарта пропускает
+  const P = 'lights_pars_begin', F = THREE.ShaderChunk;
+  F[P] = F[P].replace(/(light\.color = directionalLight\.color;[\s\S]*?light\.visible = )true;/, '$1directionalLight.color.r > 0.;');
+  const dir = F[chunk].indexOf('getDirectionalLightInfo');
+  if (dir > 0) F[chunk] = F[chunk].slice(0, dir) + F[chunk].slice(dir).replace('RE_Direct( directLight', 'if ( directLight.visible ) RE_Direct( directLight');
+  // Дымка ложится до перевода в цвета экрана, как и весь остальной свет, иначе горизонт светится
+  for (const k of ['basic', 'standard', 'physical']) {
+    const l = THREE.ShaderLib[k];
+    if (l && l.fragmentShader.includes('#include <tonemapping_fragment>')) l.fragmentShader = l.fragmentShader.replace('#include <fog_fragment>', '').replace('#include <tonemapping_fragment>', '#include <fog_fragment>\n\t#include <tonemapping_fragment>');
+  }
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(new THREE.Color(.66, .87, 1.16), 130, 560);
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 900);
@@ -162,30 +172,30 @@ async function start() {
   /* ---------- свет и небо ---------- */
   // Солнце стоит там же, где на снимке неба, поэтому тени совпадают с облаками и бликами
   const SKY = window.SKY, elev = (SKY ? SKY.elev : 48) * Math.PI / 180;
-  const sun = new THREE.DirectionalLight(0xffebd0, 4.6);
-  sun.target.position.set(-10, 0, -10);
-  // Внутри солнце ниже и повёрнуто так, чтобы свет из окон проходил мимо деревьев и ложился через пол
-  const rad = Math.PI / 180, side = Math.atan2(62, -65), dayTone = new THREE.Color(0xffebd0), warmTone = new THREE.Color(0xffd6a0);
-  const INSIDE = { hall: [25 * rad, 118 * rad], lesson: [32 * rad, side + .52] };
-  let sunNow = '';
+  // Три положения одного солнца: улица, коридор и класс. Тени каждого считаются один раз при загрузке, в полёте яркость
+  // плавно переходит от одного к другому. Внутри солнце ниже и повёрнуто так, чтобы свет из окон ложился через пол
+  const rad = Math.PI / 180, side = Math.atan2(62, -65), day = { e: elev, a: side, c: 0xffebd0, k: 4.6, size: small ? 1536 : 4096, at: [-10, 0, -10], r: 72 };
+  const suns = [day, { e: 25 * rad, a: 118 * rad, c: 0xffd6a0, k: 11, size: small ? 1024 : 3072, at: [-2, 0, -14], r: 50 }, { e: 32 * rad, a: side + .52, c: 0xffd6a0, k: 8, size: small ? 1024 : 3072, at: [14, 0, -22], r: 50 }].map(({ e, a, c, k, size, at, r }) => {
+    const l = new THREE.DirectionalLight(c, 0);
+    l.userData.full = k;
+    l.target.position.set(...at);
+    l.position.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(125).add(l.target.position);
+    l.castShadow = true;
+    l.shadow.autoUpdate = false;
+    l.shadow.mapSize.setScalar(size);
+    Object.assign(l.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 260 });
+    l.shadow.bias = -0.0004;
+    l.shadow.normalBias = 0.06;
+    l.shadow.radius = (small ? 1.5 : 2.2) * (size / r) / (day.size / day.r);
+    scene.add(l, l.target);
+    return l;
+  });
+  const sun = suns[0];
   function setSun(hall, lesson) {
-    const k = Math.max(hall, lesson), t = lesson / Math.max(1e-6, hall + lesson), to = [0, 1].map((i) => INSIDE.hall[i] + (INSIDE.lesson[i] - INSIDE.hall[i]) * t);
-    const e = elev + (to[0] - elev) * k, a = side + (to[1] - side) * k, key = Math.round(e * 110) + ' ' + Math.round(a * 110);
-    if (key === sunNow) return;
-    sunNow = key;
-    sun.position.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(125).add(sun.target.position);
-    sun.color.copy(dayTone).lerp(warmTone, k);
-    sun.intensity = 4.6 + (3.4 + 3 * (1 - t)) * k;
-    renderer.shadowMap.needsUpdate = true;
+    const k = Math.max(hall, lesson), t = lesson / Math.max(1e-6, hall + lesson);
+    [1 - k, k * (1 - t), k * t].forEach((v, i) => { suns[i].intensity = v < .004 ? 0 : v * suns[i].userData.full; });
   }
   setSun(0, 0);
-  sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(small ? 1536 : 4096);
-  Object.assign(sun.shadow.camera, { left: -72, right: 72, top: 72, bottom: -72, near: 1, far: 260 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.06;
-  sun.shadow.radius = small ? 1.5 : 2.2;
-  scene.add(sun, sun.target);
   for (const [x, y, z, k] of [[1, 2.8, -6, 34], [11, 2.8, -7, 36], [23.2, 2.8, -11.4, 30], [23.2, 2.8, -18.4, 30], [-4, 5, -54, 70], [14, 5, -54, 70]]) {
     const l = new THREE.PointLight(0xfff0d6, k, 24, 1.7);
     l.position.set(x, y, z);
@@ -310,8 +320,8 @@ async function start() {
     part(frames, 0, 0, .045, .09, h, .11);                            // середина
     part(frames, w * .25, h * .22, .04, w * .5, .07, .1);             // форточка
     part(frames, 0, -h / 2 - .15, .15, w + .44, .06, .4);             // подоконник
-    const tilt = (rnd() - .5) * .035;
     if (open) return;                                                 // в классе своё прозрачное стекло
+    const tilt = (rnd() - .5) * .035;
     part(panes, 0, 0, .012, w, h, .03);
     panes.at(-1)[6] = tilt;                            // стёкла чуть под разным углом, блики живые
   }
@@ -402,7 +412,7 @@ async function start() {
   }
 
   /* ---------- коридор внутри перехода ---------- */
-  const hall = corridor({ scene, box, plane, drawn, mat, C, small, renderer, X0, X1 });
+  let hall = null, sport = null, roomDetails = null;   // строятся после первого кадра, см. inside()
 
   /* ---------- класс на первом этаже корпуса А ---------- */
   const chalk = drawn(2048, 768, (g, w, h) => {
@@ -440,7 +450,7 @@ async function start() {
       g.lineTo(1750 + Math.cos(a) * 128, 480 + Math.sin(a) * 128); g.stroke();
     }
   });
-  const roomDetails = classroom({ scene, box, plane, drawn, pbr, mat, win, glass: clear, chalk, wall, trim, C, small });
+  for (let i = 0; i < 28; i++) rnd();   // столько чисел раньше брали окна класса и спортзала: деревья остаются на местах
 
   /* ---------- спортзал ---------- */
   {
@@ -452,7 +462,6 @@ async function start() {
     for (const z of [-50.9, -46.4]) box(x0 - .08, x0 + .45, 0, 3.6, z, z + .1, trim);
     box(12.9, 18.1, 3.95, 4.15, z1, z1 + 1.6, mat(C.cobalt));
   }
-  const sport = gym({ scene, box, plane, drawn, mat, win, glass: clear, wall, trim, C, small, renderer, GYM });
   // Стекло: тёмная комната со шторами внутри и отражение неба снаружи
   const room = drawn(256, 256, (g, w, h) => {
     const k = g.createLinearGradient(0, 0, 0, h);
@@ -461,8 +470,17 @@ async function start() {
     for (const [x, d] of [[0, 1], [w, -1]]) for (let i = 0; i < 52; i++) { const v = 120 + Math.sin(i * .55) * 26; g.fillStyle = `rgb(${v},${v},${v - 8})`; g.fillRect(x + d * i - (d < 0 ? 1 : 0), 0, 1.5, h); }
   });
   const glass = new THREE.MeshPhysicalMaterial({ map: room, roughness: .03, ior: 2.33, envMapIntensity: 1.5 });
-  many(cube, trim, frames);
+  many(cube, trim, frames.splice(0));
   many(cube, glass, panes);
+  // Пока внутренние помещения загружаются, на их месте стоят простые стены с окнами
+  const shell = new THREE.Group(); scene.add(shell);
+  {
+    box(17.25, 29.25, 0, 4.1, -24, -6.5, wall, shell); box(GYM.x[0], GYM.x[1], 0, GYM.h, GYM.z[0], GYM.z[1], wall, shell);
+    const lit = mat(0xa9aaa4);   // сквозь стекло видна светлая комната
+    for (const z of [-13, -16.5, -20]) box(17.2, 29.3, 1.1, 3.4, z - 1.2, z + 1.2, lit, shell);
+    box(13.6, 17.4, 0, 3.6, GYM.z[1], GYM.z[1] + .05, lit, shell); box(GYM.x[0] - .05, GYM.x[0], 0, 3.6, -50.8, -46.4, lit, shell);
+    for (let x = GYM.x[0] + 3; x < GYM.x[1]; x += 3.9) box(x - 1.3, x + 1.3, 4.85, 6.55, GYM.z[0] - .05, GYM.z[1] + .05, lit, shell);
+  }
 
   /* ---------- футбольное поле (место условное) ---------- */
   const grass3d = football({ scene, box, drawn, mat, C, small, lawn });
@@ -506,12 +524,13 @@ async function start() {
   for (const [x, z] of [[2.35, -11.25], [16.6, -3.9], [16.55, -.75], [16.65, -9.98]]) potted(x, z, .06);
 
   // Деревья из GLB: один набор веток и листвы на породу, повторы через InstancedMesh
+  const trees = grove(scene, small ? 26 : 48);
   const forest = () => {
     if (!window.NATURE || !window.NATURE.models) return;
     const { models, leaves, bark } = window.NATURE;
     const tex = (img, repeat) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; };
     const barkMat = new THREE.MeshStandardMaterial({ map: tex(bark, true), roughness: .95 });
-    const leafMat = new THREE.MeshStandardMaterial({ map: tex(leaves), vertexColors: true, roughness: .72, side: THREE.DoubleSide, alphaTest: .42, envMapIntensity: .9 });
+    const leafMat = new THREE.MeshStandardMaterial({ map: tex(leaves), color: 0xe6e6e6, vertexColors: true, roughness: .72, side: THREE.DoubleSide, alphaTest: .42, envMapIntensity: .9 });
     leafMat.onBeforeCompile = (sh) => {
       sh.fragmentShader = sh.fragmentShader
         // вдали листья не редеют
@@ -532,7 +551,7 @@ async function start() {
       for (let i = 0; i < P.count; i++) { a[i * 3] = P.getX(i) * k; a[i * 3 + 1] = P.getY(i) * k; a[i * 3 + 2] = P.getZ(i) * k; }
       g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.boundingSphere = g.boundingBox = null;
       const leafy = o.material.name === 'leaves';
-      many(g, leafy ? leafMat : barkMat, leafy ? list : list.map((v) => v.slice(0, 8)));
+      trees.add(g, leafy ? leafMat : barkMat, leafy ? list : list.map((v) => v.slice(0, 8)), leafy);
     });
   };
   many(new THREE.CylinderGeometry(.36, .25, .6, 24), mat(0xc4623a), G.pot);
@@ -633,11 +652,13 @@ async function start() {
     const walk = y < 3.9 ? smooth(1.5, -2.5, z) * smooth(-12.6, -11, z) * smooth(19.5, 15.5, x) * smooth(-31, -29, x) : 0;
     scene.environmentIntensity = .85 - .3 * smooth(-.5, 3, deep) + .17 * lesson + .17 * walk;
     setSun(walk, lesson);
-    hall.group.visible = Math.hypot(x - 8, z + 6) < 45;
-    sport.group.visible = Math.hypot(x - 9, z + 54) < 48;
+    // Рисуем только то помещение, которое видно отсюда. Мелочи с улицы не разглядеть: не тратим на них время
+    if (hall) hall.group.visible = Math.hypot(x - 8, z + 6) < 45 && !(x > 20.5 && z < -9) && z > -28;
+    if (sport) sport.group.visible = Math.hypot(x - 9, z + 54) < 48;
+    if (roomDetails) roomDetails.visible = Math.hypot(x - 23, z + 15) < 42 && z > -40;
     grass3d.visible = Math.hypot(x + 46, z + 50) < 62;
-    // Тетради и ручки с улицы не разглядеть: не тратим на них время
-    roomDetails.visible = Math.hypot(x - 23, z + 15) < 42;
+    if (grass3d.visible) grass3d.userData.near(camera.position);
+    trees.look(camera);
   }
 
   function place(p) {
@@ -651,17 +672,7 @@ async function start() {
     light();
   }
 
-  // Мягкое затенение в углах и под предметами (ambient occlusion). На телефоне выключено.
-  let composer = null, ao = null;
-  if (!small) {
-    composer = new EffectComposer(renderer);
-    ao = new N8AOPass(scene, camera, 2, 2);
-    ao.beautyRenderTarget.samples = 4;
-    Object.assign(ao.configuration, { gammaCorrection: false, aoRadius: 2.2, distanceFalloff: 1, intensity: 2.6, halfRes: true, aoSamples: 10, denoiseSamples: 6 });
-    composer.addPass(ao);
-    composer.addPass(new OutputPass());
-  }
-  const render = () => (composer ? composer.render() : renderer.render(scene, camera));
+  const render = () => renderer.render(scene, camera);
 
   let quality = Math.min(devicePixelRatio, 1.5);
   function resize() {
@@ -673,7 +684,6 @@ async function start() {
     tall = w / h < .9;
     camera.fov = tall ? 68 : 48;
     camera.updateProjectionMatrix();
-    if (composer) { composer.setPixelRatio(quality); composer.setSize(w, h); }
   }
 
   const progress = () => {
@@ -689,32 +699,83 @@ async function start() {
     }
   }
 
-  let cur = progress(), running = false, visible = true;
+  /* ---------- тени и помещения ---------- */
+  const spare = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), flat = new THREE.MeshBasicMaterial(), pause = () => new Promise((r) => setTimeout(r, 0));
+  const fixed = new Set([...doors.map(({ p: d }) => d), shell, grass3d]);
+  // Тени неподвижных предметов считаются один раз: для улицы двери закрыты, для коридора и класса открыты
+  function bake(which) {
+    trees.all();
+    const rooms = [hall && hall.group, sport && sport.group, roomDetails].filter(Boolean), was = doors.map(({ p: d }) => d.rotation.y);
+    for (const g of rooms) g.visible = true;
+    for (const i of which) {
+      doors.forEach(({ p: d, s }) => { d.rotation.y = i ? s * 1.75 : 0; });
+      suns[i].shadow.needsUpdate = true;
+      // Нужна только карта теней, поэтому сам кадр рисуется одним простым материалом
+      scene.overrideMaterial = flat; renderer.setRenderTarget(spare); renderer.render(scene, camera); renderer.setRenderTarget(null); scene.overrideMaterial = null;
+    }
+    doors.forEach(({ p: d }, i) => { d.rotation.y = was[i]; });
+  }
+  // Картинки отправляем в видеокарту понемногу, чтобы полёт не запинался
+  const sent = new Set();
+  async function upload() {
+    const all = [];
+    scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'bumpMap']) if (m[k] && m[k].image && !sent.has(m[k])) { sent.add(m[k]); all.push(m[k]); } });
+    for (const t of all) { renderer.initTexture(t); await pause(); }
+  }
+  const compile = () => Promise.race([renderer.compileAsync(scene, camera).catch(() => {}), new Promise((r) => setTimeout(r, 8000))]);
+  // Коридор, класс и спортзал: строим по одному, показываем, когда всё готово
+  let inner = false;
+  async function inside() {
+    await furniture;
+    const had = new Set(scene.children), kit = { scene, box, plane, drawn, pbr, mat, win, glass: clear, chalk, wall, trim, C, small, renderer, X0, X1, GYM };
+    const hide = () => scene.children.forEach((o) => { if (!had.has(o)) o.visible = false; });
+    const halls = corridor(kit); hide(); await pause();
+    const lesson = classroom(kit); hide(); await pause();
+    const gymnasium = gym(kit); many(cube, trim, frames.splice(0)); hide(); await pause();
+    for (const g of [halls.group, lesson, gymnasium.group]) { weld(g); fixed.add(g); await pause(); }
+    await upload();
+    await compile();
+    // Отражения снимаются без перевода в цвета экрана: этот вариант материалов тоже готовим в фоне
+    renderer.setRenderTarget(spare); const second = compile(); renderer.setRenderTarget(null);
+    await second;
+    scene.children.forEach((o) => { if (!had.has(o)) o.visible = true; });
+    shell.removeFromParent();
+    hall = halls; sport = gymnasium; roomDetails = lesson;
+    weld(scene, fixed);
+    for (const i of [0, 1, 2]) { bake([i]); light(); await pause(); }
+    // Отражения для плитки коридора и пола спортзала снимаем один раз при готовых тенях
+    for (const o of [hall, sport]) { trees.all(); for (const g of [hall.group, sport.group, roomDetails]) g.visible = true; o.reflect(); light(); await pause(); }
+    inner = true; drawn3d = -1;
+  }
+
+  let cur = progress(), running = false, visible = true, drawn3d = -1;
+  weld(scene, fixed);
   resize();
+  // Если страницу открыли сразу на середине полёта, ждём и помещения
+  const whole = SHOT || (!calm && cur > .12);
   place(calm ? 0 : cur);
   // Видеокарта готовит материалы в фоне, чтобы страница не замирала на заставке
+  if (!SHOT) await compile();
+  await upload();
+  bake([0]);
+  if (whole) await inside();
+  resize();
+  cur = progress();
+  place(calm ? 0 : cur);
+  render();
+  // Пробные кадры: если видеокарта слабая, сразу начинаем с меньшей чёткости
+  const least = small ? .8 : 1;
   if (!SHOT) {
-    if (ao) renderer.setRenderTarget(ao.beautyRenderTarget);
-    const compiled = renderer.compileAsync(scene, camera).catch(() => {});
-    renderer.setRenderTarget(null);
-    await Promise.race([compiled, new Promise((r) => setTimeout(r, 8000))]);
-    // Картинки класса отправляем в видеокарту заранее, иначе полёт запнётся у его двери
-    const sent = new Set();
-    scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) if (m[k] && m[k].image && !sent.has(m[k])) { sent.add(m[k]); renderer.initTexture(m[k]); } });
-    resize();
-    cur = progress();
-    place(calm ? 0 : cur);
-    roomDetails.visible = true;
+    const gl = renderer.getContext(), dot = new Uint8Array(4), wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
+    wait();
+    const t = performance.now();
+    for (let i = 0; i < 3; i++) { render(); wait(); }
+    const ms = (performance.now() - t) / 3, goal = small ? 20 : 14;
+    if (ms > goal) { quality = Math.max(least, quality * Math.sqrt(goal / ms)); resize(); render(); }
   }
-  hall.group.visible = grass3d.visible = sport.group.visible = true;
-  render();
-  // Тени уже готовы: снимаем отражения для плитки коридора и пола спортзала
-  renderer.shadowMap.needsUpdate = true;
-  hall.reflect(); sport.reflect();
-  render();
-  renderer.shadowMap.autoUpdate = false;
   canvas.style.opacity = 1;
   ready();
+  if (!whole && !calm) setTimeout(() => inside().catch((e) => { console.error(e); inner = true; }), 60);
 
   // Только для сборки кадров (npm run shots): ?cam=x,y,z,x,y,z
   if (SHOT) {
@@ -723,7 +784,7 @@ async function start() {
     doors.forEach(({ p: d, s }) => { d.rotation.y = s * 1.7; });
     camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]);
     light();
-    renderer.shadowMap.needsUpdate = true;
+    bake([0, 1, 2]); light();
     render();
     if (scene.environment && document.fonts.check('700 40px Caveat') && document.fonts.check('900 40px Geologica')) console.log('SHOT-OK');
     fetch('/free' + location.search);
@@ -735,23 +796,32 @@ async function start() {
     return;
   }
 
-  // Если устройство не успевает, постепенно снижаем чёткость картинки
-  const least = small ? .8 : 1;
-  let fresh = 4;   // первые кадры пересчитываем тени: на самом первом часть сцены ещё не готова
-  let last = 0, slow = 0, drawn3d = -1, moving = false;
+  // Если устройство не успевает, постепенно снижаем чёткость картинки, а потом густоту травы и деревьев
+  let last = 0, moving = false, slow = 0, count = 0, beat = 16.7;
+  function adapt(dt) {
+    if (dt > 200) return;
+    // beat: как часто экран обновляется сам, пока камера стоит. На экранах 30 Гц это не повод снижать качество
+    if (!moving) { beat += (Math.min(40, dt) - beat) * .05; return; }
+    slow += dt; count++;
+    if (count < 30) return;
+    const mean = slow / count; slow = count = 0;
+    if (mean < beat * 1.3 || mean < 21) return;
+    document.documentElement.classList.add('lean');   // стекло в меню без размытия
+    if (quality > least) { quality = Math.max(least, quality * .82); resize(); }
+    else if (mean > 28 && !trees.lean) { trees.lean = true; grass3d.userData.lean = true; }
+    drawn3d = -1;
+  }
   function tick(time) {
     if (!visible || document.hidden) { running = false; return; }
     const dt = Math.min(400, time - last || 16); last = time;
-    if (moving) slow = dt > 36 && dt < 200 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 25 && quality > least) { quality = Math.max(least, quality * .75); slow = 0; resize(); drawn3d = -1; }
-    else if (slow > 25 && composer) { composer = null; slow = 0; drawn3d = -1; }
-    const goal = progress();
+    adapt(dt);
+    // Пока помещения достраиваются, камера ждёт у двери
+    const goal = Math.min(progress(), inner || whole ? 1 : .27);
     cur += (goal - cur) * (1 - Math.exp(-dt / 130));
     if (Math.abs(goal - cur) < .00004) cur = goal;
     showText(goal);
     // Пока камера стоит, картинка не меняется: не перерисовываем её и бережём батарею
     moving = cur !== drawn3d;
-    if (fresh > 0) { fresh--; renderer.shadowMap.needsUpdate = true; drawn3d = -1; }
     if (moving) { place(cur); render(); drawn3d = cur; }
     requestAnimationFrame(tick);
   }
@@ -759,7 +829,7 @@ async function start() {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(stage);
   // После возврата на страницу рисуем кадр заново: телефон мог выгрузить графику из памяти
   document.addEventListener('visibilitychange', () => { drawn3d = -1; wake(); });
-  canvas.addEventListener('webglcontextrestored', () => { renderer.shadowMap.needsUpdate = true; drawn3d = -1; wake(); });
+  canvas.addEventListener('webglcontextrestored', () => { bake([0, 1, 2]); place(cur); drawn3d = -1; wake(); });
   addEventListener('resize', () => { resize(); drawn3d = -1; });
   showText(cur);
   wake();

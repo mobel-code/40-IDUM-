@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { interior } from './interior.js';
 
 export function corridor({ scene, box, plane, drawn, mat, C, small, renderer, X0, X1 }) {
-  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, mirror } = interior({ scene, box, mat, drawn, small });
+  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, band, corners, mirror } = interior({ scene, box, mat, drawn, small });
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), span = (a, b) => a + rnd() * (b - a);
   const FLOOR = .06, WALL = -10.6, EAST = X1 - .16, WEST = X0 + .16, font = (n) => `700 ${n}px Geologica, sans-serif`;
@@ -182,5 +182,7 @@ export function corridor({ scene, box, plane, drawn, mat, C, small, renderer, X0
   under.receiveShadow = false; under.renderOrder = 1;
   strip(EAST - 3.2, .7, (EAST + 3.2) / 2, low, WALL + .02, 0, Math.PI / 2); strip(EAST - 3.2, .5, (EAST + 3.2) / 2, 3.99, WALL + .02, 0, Math.PI / 2);
   strip(10.5, .5, EAST - .02, 3.99, -5.35, -Math.PI / 2, Math.PI / 2); strip(11.8, .5, WEST + .02, 3.99, -6, Math.PI / 2, Math.PI / 2);
+  corners(3.2, EAST, WALL, -.1, FLOOR, 4, 1, 0, [['', EAST, WALL, -1, 1, 1, .7]]);
+  band(3.2, 3.994, WALL + .012, [EAST - 3.2, 0, 0], [0, -.7, 0]); band(EAST - .012, 3.994, WALL, [0, 0, -.1 - WALL], [0, -.7, 0]);
   return { group: details, reflect };
 }

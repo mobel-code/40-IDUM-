@@ -11,3 +11,4 @@ node "$T/trees.mjs" "$T/trees-lite.glb" lite
 node src/mountains.mjs "$D/dem.rgb" "$D/dem.json" "$T/hills.rgba"
 python3 -c "import sys;from PIL import Image;Image.frombytes('RGBA',(4096,192),open(sys.argv[1]+'/hills.rgba','rb').read()).save(sys.argv[1]+'/hills.png')" "$T"
 python3 src/leaves.py "$L/assets" "$T/trees.glb" "$T/hills.png"
+# Потом сжать результат: python3 src/pack.py папка_с_пакетами (см. src/pack.py)

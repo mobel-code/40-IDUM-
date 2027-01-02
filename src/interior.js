@@ -90,6 +90,23 @@ export function interior({ scene, box, mat, drawn, small }) {
   const edge = soft(fade, .34);
   const strip = (len, h, x, y, z, ry, rx, m = edge) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(len, h).translate(0, h / 2, 0), m); p.position.set(x, y, z); p.rotation.set(rx, ry, 0, 'YXZ'); p.renderOrder = 1; details.add(p); };
   strip.map = fade;
+  // Углы комнаты темнее: где сходятся стены и где стена встречается с потолком. gaps: ширина полосы у каждого угла
+  const dusk = edge.clone(); dusk.side = THREE.DoubleSide; dusk.opacity = .3;
+  function band(x, y, z, L, H) {
+    const a = [x, y, z], g = new THREE.BufferGeometry(), p = [[0, 0], [1, 0], [1, 1], [0, 1]].flatMap(([s, t]) => a.map((v, i) => v + L[i] * s + H[i] * t));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    const m = new THREE.Mesh(g, dusk); m.renderOrder = 1; details.add(m);
+  }
+  function corners(x0, x1, z0, z1, y0, y1, w, top, only) {
+    const e = .012, h = y1 - y0;
+    for (const [n, x, z, sx, sz, wx = w, wz = w] of only || [['', x0, z0, 1, 1], ['', x1, z0, -1, 1], ['', x0, z1, 1, -1], ['', x1, z1, -1, -1]]) {
+      band(x, y0, z + sz * e, [0, h, 0], [sx * wx, 0, 0]); band(x + sx * e, y0, z, [0, h, 0], [0, 0, sz * wz]);
+    }
+    if (!top) return;
+    for (const [z, s] of [[z0, 1], [z1, -1]]) band(x0, y1, z + s * e, [x1 - x0, 0, 0], [0, -top, 0]);
+    for (const [x, s] of [[x0, 1], [x1, -1]]) band(x + s * e, y1, z0, [0, 0, z1 - z0], [0, -top, 0]);
+  }
   // Труба от точки до точки: [x, y, z, x, y, z]
   const UP = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
   function pipes(list, r, m, { shadow = true, parent = scene } = {}) {
@@ -103,6 +120,7 @@ export function interior({ scene, box, mat, drawn, small }) {
   // Пол с отражением комнаты от a до b. Снимаем его один раз при загрузке из точки eye.
   // Поправка на размеры комнаты ставит лампы и двери в отражении на свои места
   function mirror(renderer, floor, a, b, eye, power, extra) {
+    floor.userData.keep = true;   // не склеивать: на время съёмки отражения пол прячем
     const m = floor.material, at = new THREE.Vector3(...eye);
     m.customProgramCacheKey = () => 'mirror' + (extra || '');
     m.onBeforeCompile = (sh) => {
@@ -122,5 +140,5 @@ export function interior({ scene, box, mat, drawn, small }) {
       floor.visible = true; pm.dispose(); t.dispose();
     };
   }
-  return { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, pipes, mirror };
+  return { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, band, corners, pipes, mirror };
 }

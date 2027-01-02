@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { interior } from './interior.js';
+import { patches } from './fast.js';
 
 const random = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -117,7 +118,7 @@ export function football({ scene, box, drawn, mat, C, small, lawn }) {
     c.setRGB(px1[o] / 255, px1[o + 1] / 255, px1[o + 2] / 255, THREE.SRGBColorSpace).multiplyScalar(span(1.05, 1.5));
     near.push([x, GROUND, z, rnd() * 6.28, [1, span(.035, .06), 1], c.getHex(THREE.SRGBColorSpace)]);
   }
-  many(tuft(small ? 4 : 6, .055, .009), blade, near);
+  const lawns = [patches(many(tuft(small ? 4 : 6, .055, .009), blade, near))];
   for (let i = 0; i < (small ? 1200 : 11000); i++) {
     // Нестриженая трава вдоль забора и за воротами у спортзала
     const side = rnd(); let x, z;
@@ -125,7 +126,8 @@ export function football({ scene, box, drawn, mat, C, small, lawn }) {
     if (Math.hypot(x + 20, z + 42) < .6 || (z > -36 && x > -29.5)) continue;
     wild.push([x, GROUND, z, rnd() * 6.28, [1, rnd() < .06 ? span(.14, .2) : span(.05, .11), 1], [0x7d9a48, 0x6f9040, 0x8c9a4e, 0x65873c][i % 4], span(-.1, .1)]);
   }
-  many(tuft(small ? 5 : 7, .085, .008), blade, wild);
+  lawns.push(patches(many(tuft(small ? 5 : 7, .085, .008), blade, wild)));
+  details.userData.near = (p) => lawns.forEach((f) => f(p, details.userData.lean ? .4 : 1));
 
   /* ---------- ворота: круглые штанги и сетка ---------- */
   const mesh = drawn(256, 256, (g, w) => {

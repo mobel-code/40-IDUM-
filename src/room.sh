@@ -6,3 +6,4 @@ T=$(mktemp -d); cp src/room.mjs "$T/"
 node "$T/room.mjs" "$1/src" "$1/room.glb"
 node "$T/room.mjs" "$1/src" "$1/room-lite.glb" lite
 python3 src/room.py "$1"
+# Потом сжать результат: python3 src/pack.py папка_с_пакетами (см. src/pack.py)

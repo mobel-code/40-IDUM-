@@ -9,7 +9,7 @@ export function classroom({ scene, box, plane, drawn, pbr, mat, win, glass, chal
   const X0 = 17.62, X1 = 28.88, Z0 = -23.72, Z1 = -6.6, FLOOR = .07, TOP = 4, cx = 23.25;
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), span = (a, b) => a + rnd() * (b - a), pick = (l) => l[Math.floor(rnd() * l.length)];
-  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip } = interior({ scene, box, mat, drawn, small });
+  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, corners } = interior({ scene, box, mat, drawn, small });
 
   /* ---------- материалы ---------- */
   const plaster = paint(0xf6efdf), dado = paint(0xc3d6c8, { roughness: .6 }), white = mat(0xfbfaf5, { roughness: .45 }), wood = mat(C.wood, { roughness: .6 });
@@ -239,5 +239,6 @@ export function classroom({ scene, box, plane, drawn, pbr, mat, win, glass, chal
     if (ry !== 0) strip(len, .7, x, low, z, ry + Math.PI, -Math.PI / 2 * -1 + Math.PI);      // пол у стены
     strip(len, .5, x, 3.99, z, ry, Math.PI / 2);                                               // потолок у стены
   }
+  corners(X0, X1, Z0, Z1, FLOOR, 3.994, .8, .55, [['', X0, Z0, 1, 1], ['', X1, Z0, -1, 1, .46], ['', X0, Z1, 1, -1, .8, .28], ['', X1, Z1, -1, -1]]);
   return details;
 }
