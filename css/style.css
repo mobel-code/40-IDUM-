@@ -27,6 +27,11 @@ a{color:inherit}
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.45),inset 0 -10px 18px -12px rgba(31,78,158,.3),0 10px 34px rgba(21,41,74,.2)}
 .refract .top.glass{-webkit-backdrop-filter:url(#lens) saturate(1.6);backdrop-filter:url(#lens) saturate(1.6)}
 
+/* Телефоны: размытие проще, без преломления. Если кадров всё равно не хватает, стекло без размытия (src/scene.js) */
+.lite .glass,.lite.refract .top.glass{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lean .glass,.lean.refract .top.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(238,243,248,.86)}
+.lean .top.dark.glass{background:rgba(31,62,118,.88)}.lean .btn.clear.glass{background:rgba(60,84,130,.75)}
+
 /* Шапка */
 .top{position:fixed;z-index:10;top:14px;left:max(16px,calc(var(--pad) - 24px));right:max(16px,calc(var(--pad) - 24px));height:66px;border-radius:33px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 9px 0 12px;transition:color .25s}
 .logo{position:relative;display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--cobalt);height:100%;padding:0 6px}
