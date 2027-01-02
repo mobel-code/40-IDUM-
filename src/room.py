@@ -76,6 +76,7 @@ for name, k, q, glb in (('room', 1, 82, 'room'), ('room-small', 2, 68, 'room-lit
         'floorC': pack(im('src/tex/laminate_floor_02_c.jpg'), (s, s), q), 'floorR': pack(im('src/tex/laminate_floor_02_r.jpg'), (h, h), q), 'floorN': pack(im('src/tex/laminate_floor_02_n.jpg'), (h, h), q),
         'tileC': pack(tile, (s, s), q), 'tileN': pack(normals(height, 2), (s, s), q), 'tileR': pack(rough.convert('RGB'), (h, h), q),
         'fireC': pack(fire, (256, 256), q),
+        'lampC': pack(model('hanging_industrial_lamp', 'diff'), (256, 256), q), 'lampM': pack(model('hanging_industrial_lamp', 'arm'), (256, 256), q), 'medC': pack(model('dirty_football', 'diff'), (256, 256), q),
         'plasterN': pack(im('src/tex/white_plaster_02_n.jpg'), (h, h), q),
         'world': pack(world, (W // k, H // k), q), 'people': pack(people, (1440 // k, 320 // k), q),
     }

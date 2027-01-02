@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { interior } from './interior.js';
 
 export function corridor({ scene, box, plane, drawn, mat, C, small, renderer, X0, X1 }) {
-  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip } = interior({ scene, box, mat, drawn, small });
+  const { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, mirror } = interior({ scene, box, mat, drawn, small });
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), span = (a, b) => a + rnd() * (b - a);
   const FLOOR = .06, WALL = -10.6, EAST = X1 - .16, WEST = X0 + .16, font = (n) => `700 ${n}px Geologica, sans-serif`;
@@ -30,23 +30,7 @@ export function corridor({ scene, box, plane, drawn, mat, C, small, renderer, X0
   const W = X1 - X0, SIZE = 2.4;
   for (const k of ['map', 'normalMap', 'roughnessMap']) if (tiles[k]) tiles[k].repeat.set(W / SIZE, 12 / SIZE);
   const floor = plane(W, 12, tiles, (X0 + X1) / 2, FLOOR, -6, 0, -Math.PI / 2);
-  // Отражение снимаем один раз при загрузке. Поправка на размеры комнаты ставит лампы и двери в отражении на свои места
-  const eye = new THREE.Vector3(9.5, 1.5, -5.6);
-  tiles.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { roomA: { value: new THREE.Vector3(X0, 0, -12) }, roomB: { value: new THREE.Vector3(X1, 4, 0) }, roomEye: { value: eye } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 roomPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nroomPos = (modelMatrix * vec4(position, 1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 roomPos; uniform vec3 roomA, roomB, roomEye;')
-      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', `reflectVec = inverseTransformDirection( reflectVec, viewMatrix );
-        vec3 far3 = max((roomB - roomPos) / reflectVec, (roomA - roomPos) / reflectVec);
-        reflectVec = roomPos + reflectVec * min(min(far3.x, far3.y), far3.z) - roomEye;`));
-  };
-  function reflect() {
-    const t = new THREE.WebGLCubeRenderTarget(small ? 128 : 256, { type: THREE.HalfFloatType }), c = new THREE.CubeCamera(.1, 120, t), pm = new THREE.PMREMGenerator(renderer);
-    c.position.copy(eye); floor.visible = false;
-    c.update(renderer, scene);
-    tiles.envMap = pm.fromCubemap(t.texture).texture; tiles.envMapIntensity = .85; tiles.needsUpdate = true;
-    floor.visible = true; pm.dispose(); t.dispose();
-  }
+  const reflect = mirror(renderer, floor, [X0, 0, -12], [X1, 4, 0], [9.5, 1.5, -5.6], .85);
 
   /* ---------- потолок и лампы ---------- */
   const lamps = [];

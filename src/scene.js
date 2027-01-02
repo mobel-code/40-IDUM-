@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { N8AOPass } from 'n8ao';
+import { gym } from './gym.js';
+import { football, village } from './field.js';
 import { corridor } from './corridor.js';
 import { classroom } from './classroom.js';
 
@@ -184,7 +186,7 @@ async function start() {
   sun.shadow.normalBias = 0.06;
   sun.shadow.radius = small ? 1.5 : 2.2;
   scene.add(sun, sun.target);
-  for (const [x, y, z, k] of [[1, 2.8, -6, 34], [11, 2.8, -7, 36], [23.2, 2.8, -11.4, 30], [23.2, 2.8, -18.4, 30], [-4, 6, -54, 70], [14, 6, -54, 70]]) {
+  for (const [x, y, z, k] of [[1, 2.8, -6, 34], [11, 2.8, -7, 36], [23.2, 2.8, -11.4, 30], [23.2, 2.8, -18.4, 30], [-4, 5, -54, 70], [14, 5, -54, 70]]) {
     const l = new THREE.PointLight(0xfff0d6, k, 24, 1.7);
     l.position.set(x, y, z);
     scene.add(l);
@@ -241,7 +243,7 @@ async function start() {
   const A = [17.25, 29.25], B = [-42, -30], ENDS = [-24, 16.5];      // корпуса
   const GYM = { x: [-13.5, 31.5], z: [-63, -45], h: 7.6 };
   const wall = pbr('brick', 1.4, { fallback: C.wall, bump: .9 }), trim = mat(C.trim), beige = mat(0xf0cfa6), bronze = mat(0x6e4c2c, { roughness: .5 });
-  const redTile = mat(0xa63a2c, { roughness: .4 }), roofMat = pbr('roof', 2.7, { fallback: 0x8d969c, bump: 1.4, rough: .75 }), inner = mat(0xf7f3e8);
+  const redTile = mat(0xa63a2c, { roughness: .4 }), roofMat = pbr('roof', 2.7, { fallback: 0x8d969c, bump: 1.4, rough: .75 });
   const lawn = pbr('grass', 2.2, { fallback: C.grass, vary: .36 }), paving = pbr('pave', 2.6, { fallback: 0xb98577 }), stripe = pbr('pave', 2.6, { color: 'gray', fallback: 0xa9aaa2 });
   const clear = new THREE.MeshStandardMaterial({ color: 0xcfe6ee, transparent: true, opacity: .22, roughness: .1, depthWrite: false });
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), W = new THREE.Vector3(), col = new THREE.Color();
@@ -401,7 +403,6 @@ async function start() {
 
   /* ---------- коридор внутри перехода ---------- */
   const hall = corridor({ scene, box, plane, drawn, mat, C, small, renderer, X0, X1 });
-  const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2dc).multiplyScalar(5) });
 
   /* ---------- класс на первом этаже корпуса А ---------- */
   const chalk = drawn(2048, 768, (g, w, h) => {
@@ -442,53 +443,16 @@ async function start() {
   const roomDetails = classroom({ scene, box, plane, drawn, pbr, mat, win, glass: clear, chalk, wall, trim, C, small });
 
   /* ---------- спортзал ---------- */
-  const day = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xcfe4f5).multiplyScalar(2.2) });
   {
     const [x0, x1] = GYM.x, [z0, z1] = GYM.z, h = GYM.h;
-    // Широкие двери: спереди у дорожки и сбоку
-    for (const [d, m] of [[0, wall], [.3, inner]]) {
-      const f = z1 - d, w = x0 + d, t = d ? .06 : .3;
-      box(x0, 13.6, 0, h, f - t, f, m); box(17.4, x1, 0, h, f - t, f, m); box(13.6, 17.4, 3.6, h, f - t, f, m);
-      box(w, w + t, 0, h, z0, -50.8, m); box(w, w + t, 0, h, -46.4, z1, m); box(w, w + t, 3.6, h, -50.8, -46.4, m);
-      box(x0, x1, 0, h, z0 + d, z0 + d + t, m); box(x1 - d - t, x1 - d, 0, h, z0, z1, m);
-    }
     box(x0 - .35, x1 + .35, h, h + .3, z0 - .35, z1 + .35, trim);
     gable(x0 - .5, x1 + .5, z0 - .5, z1 + .5, h + .3, 2.6, true);
     for (const x of [13.5, 17.4]) box(x, x + .1, 0, 3.6, z1 - .45, z1 + .08, trim);
     box(13.5, 17.5, 3.6, 3.75, z1 - .45, z1 + .08, trim);
     for (const z of [-50.9, -46.4]) box(x0 - .08, x0 + .45, 0, 3.6, z, z + .1, trim);
     box(12.9, 18.1, 3.95, 4.15, z1, z1 + 1.6, mat(C.cobalt));
-    for (let x = x0 + 3; x < x1; x += 3.9) for (const z of [z0, z1]) {
-      win(x, 5.7, z, [0, z === z0 ? -1 : 1], 2.6, 1.7);
-      box(x - 1.2, x + 1.2, 4.95, 6.45, z === z0 ? z0 + .34 : z1 - .42, z === z0 ? z0 + .42 : z1 - .34, day);
-    }
-    const planks = drawn(512, 512, (g, w) => { for (let i = 0; i < 16; i++) { g.fillStyle = ['#d9a663', '#d29d59', '#deae6e'][i % 3]; g.fillRect(0, i * 32, w, 31); } });
-    planks.wrapS = planks.wrapT = THREE.RepeatWrapping; planks.repeat.set(9, 4);
-    plane(x1 - x0 - .6, z1 - z0 - .6, new THREE.MeshStandardMaterial({ map: planks, roughness: .35 }), (x0 + x1) / 2, .05, (z0 + z1) / 2, 0, -Math.PI / 2);
-    for (let x = x0 + 5; x < x1; x += 7) for (const z of [-58, -50]) box(x - 1.4, x + 1.4, h - .12, h - .05, z - .2, z + .2, lamp);
-    // Баскетбольная половина поля, кольцо у торцевой стены
-    const court = drawn(768, 768, (g, w) => {
-      g.fillStyle = '#d9743f'; g.fillRect(0, 0, w, w);
-      g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(26, 26, w - 52, w - 52);
-      g.fillStyle = '#1f4e9e'; g.fillRect(w / 2 - 110, 26, 220, 270); g.strokeRect(w / 2 - 110, 26, 220, 270);
-      g.beginPath(); g.arc(w / 2, 296, 110, 0, Math.PI); g.stroke();
-      g.beginPath(); g.arc(w / 2, 100, 310, .1, Math.PI - .1); g.stroke();
-    });
-    const cg = new THREE.PlaneGeometry(15, 15); cg.rotateX(-Math.PI / 2); cg.rotateY(Math.PI / 2);
-    const cm = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: court, roughness: .5 }));
-    cm.position.set(x0 + 8.4, .08, -54); cm.receiveShadow = true; scene.add(cm);
-    box(x0 + .36, x0 + 1.5, 3.5, 3.65, -54.08, -53.92, mat(0x44545e));
-    box(x0 + 1.5, x0 + 1.6, 2.9, 4.1, -55, -53, trim);
-    box(x0 + 1.58, x0 + 1.63, 3.05, 3.5, -54.3, -53.7, mat(C.red));
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(.3, .035, 8, 24), mat(0xe2521d));
-    hoop.position.set(x0 + 1.95, 3.1, -54); hoop.rotation.x = Math.PI / 2; scene.add(hoop);
-    const bb = new THREE.Mesh(new THREE.IcosahedronGeometry(.25, 2), mat(0xd9662b));
-    bb.position.set(-3.4, .33, -51.6); bb.castShadow = true; scene.add(bb);
-    // Татами для таэквондо
-    const mats8 = [];
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) mats8.push([5.2 + i, .12, -61.6 + j, .98, .1, .98, 0, 0, i % 7 === 0 || j % 7 === 0 ? 0xc8443a : 0x2d62b4]);
-    many(cube, mat(0xffffff), mats8);
   }
+  const sport = gym({ scene, box, plane, drawn, mat, win, glass: clear, wall, trim, C, small, renderer, GYM });
   // Стекло: тёмная комната со шторами внутри и отражение неба снаружи
   const room = drawn(256, 256, (g, w, h) => {
     const k = g.createLinearGradient(0, 0, 0, h);
@@ -501,26 +465,7 @@ async function start() {
   many(cube, glass, panes);
 
   /* ---------- футбольное поле (место условное) ---------- */
-  const pitch = drawn(1024, 768, (g, w, h) => {
-    for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#5f9a49' : '#6da955'; g.fillRect(i * w / 12, 0, w / 12 + 1, h); }
-    g.strokeStyle = '#fff'; g.lineWidth = 7;
-    g.strokeRect(30, 30, w - 60, h - 60);
-    g.beginPath(); g.moveTo(w / 2, 30); g.lineTo(w / 2, h - 30); g.stroke();
-    g.beginPath(); g.arc(w / 2, h / 2, 95, 0, 7); g.stroke();
-    g.strokeRect(30, h / 2 - 170, 140, 340); g.strokeRect(w - 170, h / 2 - 170, 140, 340);
-  });
-  const px = -46, pz = -50, turf = lawn.normalMap && lawn.normalMap.clone();
-  if (turf) turf.repeat.set(38 / 2.2, 27 / 2.2);
-  plane(38, 27, new THREE.MeshStandardMaterial({ map: pitch, roughness: 1, normalMap: turf }), px, .04, pz, 0, -Math.PI / 2);
-  for (const d of [-1, 1]) {
-    const x = px + d * 18;
-    for (const z of [pz - 2.6, pz + 2.6]) box(x - .1, x + .1, 0, 2.5, z - .1, z + .1, trim);
-    box(x - .1, x + .1, 2.4, 2.6, pz - 2.7, pz + 2.7, trim);
-    box(Math.min(x, x + d * 1.5), Math.max(x, x + d * 1.5), 0, 2.4, pz - 2.6, pz + 2.6,
-      new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xffffff, wireframe: true, transparent: true, opacity: .25 })).castShadow = false;
-  }
-  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(.32, 2), mat(0xffffff));
-  ball.position.set(-36, .36, -45); ball.castShadow = true; scene.add(ball);
+  const grass3d = football({ scene, box, drawn, mat, C, small, lawn });
 
   /* ---------- зелень, горшки, скамейки, стенд ---------- */
   const G = { poplar: [], thuja: [], spruce: [], tree: [], bloom: [], oleander: [], oleanderFlowers: [], box: [], pot: [], vase: [], leaf: [], slat: [], iron: [] };
@@ -639,13 +584,7 @@ async function start() {
     poplar(X, Z); tree(X + 5, Z + 3, rnd() > .7);
   }
   forest();
-  const home = inst(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), homes.length);
-  const roof = inst(new THREE.BoxGeometry(1.08, .5, 1.08), mat(0xb9826a), homes.length);
-  homes.forEach(([x, z, w, h, d], i) => {
-    home.setMatrixAt(i, M.makeScale(w, h, d).setPosition(x, h / 2, z));
-    home.setColorAt(i, col.set([0xefe6d4, 0xe6dccb, 0xdfe7e6][i % 3]));
-    roof.setMatrixAt(i, M.makeScale(w, 1, d).setPosition(x, h + .2, z));
-  });
+  village({ scene, box, drawn, mat, small, list: homes });
 
   // Алайский хребет на горизонте: панорама по настоящему рельефу, дымка уже в картинке
   if (window.NATURE && window.NATURE.hills) {
@@ -695,6 +634,8 @@ async function start() {
     scene.environmentIntensity = .85 - .3 * smooth(-.5, 3, deep) + .17 * lesson + .17 * walk;
     setSun(walk, lesson);
     hall.group.visible = Math.hypot(x - 8, z + 6) < 45;
+    sport.group.visible = Math.hypot(x - 9, z + 54) < 48;
+    grass3d.visible = Math.hypot(x + 46, z + 50) < 62;
     // Тетради и ручки с улицы не разглядеть: не тратим на них время
     roomDetails.visible = Math.hypot(x - 23, z + 15) < 42;
   }
@@ -765,11 +706,11 @@ async function start() {
     place(calm ? 0 : cur);
     roomDetails.visible = true;
   }
-  hall.group.visible = true;
+  hall.group.visible = grass3d.visible = sport.group.visible = true;
   render();
-  // Тени уже готовы: снимаем отражение коридора для плитки
+  // Тени уже готовы: снимаем отражения для плитки коридора и пола спортзала
   renderer.shadowMap.needsUpdate = true;
-  hall.reflect();
+  hall.reflect(); sport.reflect();
   render();
   renderer.shadowMap.autoUpdate = false;
   canvas.style.opacity = 1;

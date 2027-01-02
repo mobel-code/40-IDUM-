@@ -56,11 +56,13 @@ export function interior({ scene, box, mat, drawn, small }) {
     mesh.updateWorldMatrix(true, false);
     const g = new THREE.BufferGeometry(), src = mesh.geometry;
     for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) {
-      const a = src.attributes[k], f = new Float32Array(a.count * n);
+      const a = src.attributes[k]; if (!a) continue;
+      const f = new Float32Array(a.count * n);
       for (let i = 0; i < a.count; i++) for (let j = 0; j < n; j++) f[i * n + j] = a.getComponent(i, j);
       g.setAttribute(k, new THREE.BufferAttribute(f, n));
     }
     g.setIndex(src.index);
+    if (!g.attributes.normal) { g.computeBoundingSphere(); const c = g.boundingSphere.center, p = g.attributes.position, n = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) new THREE.Vector3().fromBufferAttribute(p, i).sub(c).normalize().toArray(n, i * 3); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); }   // круглое
     return g.applyMatrix4(mesh.matrixWorld);
   }
   const part = (g, x, y, z, tint = 1, rx = 0, ry = 0, rz = 0) => {
@@ -87,5 +89,38 @@ export function interior({ scene, box, mat, drawn, small }) {
   const fade = drawn(8, 64, (g) => { const r = g.createLinearGradient(0, 64, 0, 0); r.addColorStop(0, '#fff'); r.addColorStop(.3, '#666'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, 8, 64); });
   const edge = soft(fade, .34);
   const strip = (len, h, x, y, z, ry, rx, m = edge) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(len, h).translate(0, h / 2, 0), m); p.position.set(x, y, z); p.rotation.set(rx, ry, 0, 'YXZ'); p.renderOrder = 1; details.add(p); };
-  return { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip };
+  strip.map = fade;
+  // Труба от точки до точки: [x, y, z, x, y, z]
+  const UP = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
+  function pipes(list, r, m, { shadow = true, parent = scene } = {}) {
+    const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, small ? 8 : 14), m, list.length);
+    list.forEach((l, i) => {
+      P.set(l[0], l[1], l[2]); D.set(l[3], l[4], l[5]).sub(P); const len = D.length();
+      o.setMatrixAt(i, M.compose(P.addScaledVector(D, .5), Q.setFromUnitVectors(UP, D.normalize()), K.set(r, len, r)));
+    });
+    o.castShadow = shadow; o.receiveShadow = true; parent.add(o);
+  }
+  // Пол с отражением комнаты от a до b. Снимаем его один раз при загрузке из точки eye.
+  // Поправка на размеры комнаты ставит лампы и двери в отражении на свои места
+  function mirror(renderer, floor, a, b, eye, power, extra) {
+    const m = floor.material, at = new THREE.Vector3(...eye);
+    m.customProgramCacheKey = () => 'mirror' + (extra || '');
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { roomA: { value: new THREE.Vector3(...a) }, roomB: { value: new THREE.Vector3(...b) }, roomEye: { value: at } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 roomPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nroomPos = (modelMatrix * vec4(position, 1.)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 roomPos; uniform vec3 roomA, roomB, roomEye;')
+        .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', `reflectVec = inverseTransformDirection( reflectVec, viewMatrix );
+          vec3 far3 = max((roomB - roomPos) / reflectVec, (roomA - roomPos) / reflectVec);
+          reflectVec = roomPos + reflectVec * min(min(far3.x, far3.y), far3.z) - roomEye;`));
+      if (extra) extra(sh);
+    };
+    return () => {
+      const t = new THREE.WebGLCubeRenderTarget(small ? 128 : 256, { type: THREE.HalfFloatType }), c = new THREE.CubeCamera(.1, 120, t), pm = new THREE.PMREMGenerator(renderer);
+      c.position.copy(at); floor.visible = false;
+      c.update(renderer, scene);
+      m.envMap = pm.fromCubemap(t.texture).texture; m.envMapIntensity = power; m.needsUpdate = true;
+      floor.visible = true; pm.dispose(); t.dispose();
+    };
+  }
+  return { img, details, tex, skin, paint, pierced, many, shape, part, cube, hang, soft, spot, fade, strip, pipes, mirror };
 }

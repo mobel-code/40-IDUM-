@@ -10,7 +10,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const take = {
   chair: ['SchoolChair_01', /./, .3], desk: ['SchoolDesk_01', /./, .3], clock: ['wall_clock', /./, .22], plant: ['potted_plant_04', /./, .3],
   pen: ['stationery_supplies', /pen_blue/, .5], pencil: ['stationery_supplies', /pencil_new_a/, .6], cup: ['stationery_supplies', /pencilcup/, .6],
-  fire: ['korean_fire_extinguisher_01', /./, .3], office: ['metal_office_desk', /./, .4], shelf: ['wooden_display_shelves_01', /./, .8],
+  fire: ['korean_fire_extinguisher_01', /./, .3], office: ['metal_office_desk', /./, .4], lamp: ['hanging_industrial_lamp', /./, .25], medball: ['dirty_football', /./, .07], shelf: ['wooden_display_shelves_01', /./, .8],
 };
 // У огнетушителя убираем подставку с корейской надписью: это отдельный низкий кусок сетки
 function dropStand(d) {
@@ -36,7 +36,9 @@ for (const [name, [model, part, ratio]] of Object.entries(take)) {
   for (const a of d.getRoot().listAnimations()) a.dispose();
   // Картинки хранятся отдельно, в GLB остаётся только форма
   for (const t of d.getRoot().listTextures()) t.dispose();
-  await d.transform(prune({ keepAttributes: true }), flatten(), join({ keepNamed: false }), weld(), simplify({ simplifier: MeshoptSimplifier, ratio: ratio * (lite ? .5 : 1), error: lite ? .02 : .006 }), prune({ keepAttributes: true }));
+  // Мячу хватит круглой формы: швы нарисованы на картинке, а свои нормали мешают упрощению
+  if (name === 'medball') for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const k of ['NORMAL', 'TANGENT']) p.setAttribute(k, null);
+  await d.transform(prune({ keepAttributes: true }), flatten(), join({ keepNamed: false }), weld(), simplify({ simplifier: MeshoptSimplifier, ratio: ratio * (lite ? .5 : 1), error: name === 'medball' ? .08 : lite ? .02 : .006, lockBorder: false }), prune({ keepAttributes: true }));
   const map = mergeDocuments(all, d);
   const mesh = map.get(d.getRoot().listMeshes()[0]); mesh.setName(name);
   for (const s of all.getRoot().listScenes()) if (s !== scene) { s.listChildren().forEach((c) => c.dispose()); s.dispose(); }
