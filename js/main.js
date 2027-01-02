@@ -11,7 +11,7 @@ function drawContent() {
   const card = (p, n) => `<button type="button" data-n="${n}"${n % 6 === 0 || n % 6 === 4 || n % 6 === 2 ? ' class="tall"' : ''}><img src="${p.img}" alt="" loading="lazy"><span>${p.text[i]}</span></button>`;
   $('#photos').innerHTML = [0, 1, 2].map((k) => `<div class="col">${PHOTOS.map((p, n) => (n % 3 === k ? card(p, n) : '')).join('')}</div>`).join('');
   $('#feed').innerHTML = NEWS.map((n) => `<article class="card item"><img src="${n.img}" alt="" loading="lazy"><div>
-    <time${n.sample ? ' class="s"' : ''}>${n.date[i]}</time><h3>${n.title[i]}</h3><p>${n.text[i]}</p></div></article>`).join('');
+    <time>${n.date[i]}</time><h3>${n.title[i]}</h3><p>${n.text[i]}</p></div></article>`).join('');
 }
 function setLang(next) {
   lang = next;
@@ -113,7 +113,6 @@ function tell() {
   if (r.top < innerHeight && r.bottom > 0) {
     const way = r.height - innerHeight, p = part(-r.top, 0, way), grow = part(p, .44, .76);
     climb(part(-r.top, -innerHeight * .55, way * .38), grow);
-    story.classList.toggle('light', grow < .94);
     story.style.setProperty('--hide', ease(part(grow, 0, .3)));
     story.style.setProperty('--show', ease(part(p, .74, .88)));
   }

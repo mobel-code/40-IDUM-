@@ -9,15 +9,15 @@ window.PHOTOS = [
   { img: 'img/football.jpg', text: ['Футбольное поле', 'Futbol maydoni'] },
 ];
 
-// Новости-примеры: сверху самая свежая. sample: true добавляет пунктир к дате.
+// Новости-примеры: сверху самая свежая.
 window.NEWS = [
-  { sample: true, date: ['Пример, 20 января', 'Namuna, 20-yanvar'], img: 'img/football.jpg',
+  { date: ['Пример, 20 января', 'Namuna, 20-yanvar'], img: 'img/football.jpg',
     title: ['Футбольная команда готовится к турниру', 'Futbol jamoasi turnirga tayyorlanmoqda'],
     text: ['Здесь будет рассказ о событии: кто играл, как прошло и когда следующий матч.', 'Bu yerda voqea haqida hikoya boʻladi: kim oʻynadi, qanday oʻtdi va keyingi oʻyin qachon.'] },
-  { sample: true, date: ['Пример, 16 января', 'Namuna, 16-yanvar'], img: 'img/class.jpg',
+  { date: ['Пример, 16 января', 'Namuna, 16-yanvar'], img: 'img/class.jpg',
     title: ['Олимпиада по математике', 'Matematika olimpiadasi'],
     text: ['Дата, участники и результаты.', 'Sana, ishtirokchilar va natijalar.'] },
-  { sample: true, date: ['Пример, 11 января', 'Namuna, 11-yanvar'], img: 'img/entrance.jpg',
+  { date: ['Пример, 11 января', 'Namuna, 11-yanvar'], img: 'img/entrance.jpg',
     title: ['День открытых дверей', 'Ochiq eshiklar kuni'],
     text: ['Когда прийти и что посмотреть.', 'Qachon kelish va nimalarni koʻrish mumkin.'] },
 ];
