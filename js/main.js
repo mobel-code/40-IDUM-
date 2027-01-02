@@ -133,7 +133,7 @@ $('#go').addEventListener('click', (e) => {
   e.preventDefault();
   const s = $('#stage');
   if (root.classList.contains('flat')) $('.sheet').scrollIntoView();
-  else scrollTo({ top: s.offsetTop + .26 * (s.offsetHeight - innerHeight) });
+  else scrollTo({ top: s.offsetTop + .222 * (s.offsetHeight - innerHeight) });
 });
 
 // Преломление у кромки стекла. Работает в браузерах на Chromium, в остальных остаётся размытие.
